@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriCast: Audit of Truth — Case 0</title>
+<meta name="claude:search" content="A playable mobile-first detective game prototype set in a near-future livestream justice system. The player halts a live trial, questions witnesses through topic menus, investigates a studio crime scene with tappable hotspots and rotatable 3D evidence, cross-examines with OBJECT! contradictions, then rebuilds the night's timeline. Painted anime-style scenes and character sprites in a vertical phone frame, in the vein of Ace Attorney and Danganronpa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#ff2e4d;--cy:#4ef2ff;--amb:#ffb020;--grn:#7cff9b;--yel:#f4d35e;--ink:#f4f1ff;--pan:rgba(10,14,28,.94);--gold:#d9b46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;background:#05060c radial-gradient(circle at 50% 30%,#16203a,#05060c 70%);color:var(--ink);font-family:'Chakra Petch',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outline-offset:.4cqw}
+.hide{display:none!important}
+.lay{position:absolute;inset:0}
+.btn{min-height:12cqw;padding:0 4cqw;border-radius:2.5cqw;font-weight:700;background:#ffffff1c}
+.btn.pri{background:var(--red);color:#fff}.btn.y{background:var(--yel);color:#1b1400}
+.btn:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;container-type:size;background:#000;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-size:4.2cqw;line-height:1.4}
+#app.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-2cqw,1cqw)}40%{transform:translate(2cqw,-1cqw)}60%{transform:translate(-1.5cqw,-.5cqw)}80%{transform:translate(1cqw,.5cqw)}}
+#stage svg{display:block;width:100%;height:100%;transition:filter .25s}
+#stage.dim svg{filter:brightness(.45) saturate(.8)}
+[data-hs]{cursor:pointer}
+.ring{fill:none;stroke:var(--yel);stroke-width:4;animation:ring 1.6s infinite;transform-box:fill-box;transform-origin:center;opacity:.8}
+@keyframes ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.back{position:absolute;left:3cqw;top:14cqw;min-height:11cqw;padding:0 3.5cqw;border-radius:6cqw;background:#000b;border:.4cqw solid #ffffff40;font-weight:600;font-size:3.6cqw}
+</style>
+<div id="app" data-sc="title">
+  <div id="stage" class="lay"></div>
+
+  <style>
+  #title{z-index:13;background:#05060c center/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:14cqw}
+  #title::before{content:'';position:absolute;inset:0;background:linear-gradient(#05060c00 35%,#05060cee 78%)}
+  #title>div{position:relative}
+  .logo{font-family:Anton,sans-serif;font-size:19cqw;line-height:.95;color:var(--red);text-shadow:0 0 4cqw #ff2e4d99}
+  .sub{font-size:7cqw;font-weight:700;margin-top:1cqw}
+  .case{font-size:3.6cqw;opacity:.8;margin:2cqw 0 7cqw}
+  #intro{z-index:12;background:#070816;display:flex;flex-direction:column}
+  #iart{height:60%;background:#000 center/cover;position:relative}
+  #iart::after{content:'';position:absolute;inset:0;background:linear-gradient(#07081600 60%,#070816)}
+  #itext{flex:1;padding:2cqw 6cqw 0;position:relative}
+  #ih{font-family:Anton,sans-serif;font-weight:400;font-size:9cqw;line-height:1.05;margin:0 0 2.5cqw}
+  #ip{margin:0;font-size:3.9cqw;color:#d8d4ee}
+  #inav{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:4cqw 6cqw 6cqw}
+  #idots{display:flex;gap:1.6cqw}#idots i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ffffff30}#idots i.on{background:var(--red)}
+  </style>
+  <div id="title" class="lay hide"><div><div class="logo">VERICAST</div><div class="sub">Audit of Truth</div><div class="case">Case 0 · playable prototype</div><button id="start" class="btn pri" style="padding:0 10cqw">Tap to begin</button><br><button id="tload" class="btn" style="padding:0 8cqw;margin-top:3cqw">Load game</button></div></div>
+  <div id="intro" class="lay hide">
+    <div id="iart"></div>
+    <div id="itext"><h1 id="ih"></h1><p id="ip"></p></div>
+    <div id="inav"><button id="iskip" class="btn">Skip</button><div id="idots"></div><button id="inext" class="btn pri">Next</button></div>
+  </div>
+
+  <!-- Trial -->
+  <style>
+  #trial{z-index:2;background:#060a14;overflow:hidden}
+  #tbg{position:absolute;left:0;top:18cqw;width:100%;height:112cqw;object-fit:cover}
+  #tfade{position:absolute;inset:0;background:linear-gradient(#060a14 15cqw,#060a1400 30cqw,#060a1400 112cqw,#060a14 130cqw)}
+  #trial.off #tbg,#trial.off #holo,#trial.off #tpor{filter:grayscale(1) brightness(.5)}
+  #holo{position:absolute;left:15.5cqw;width:71cqw;top:56.5cqw;height:51cqw;border:.6cqw solid #4ef2ffaa;border-radius:2cqw;background:linear-gradient(#0b3a4cf2,#06222ef2);box-shadow:0 0 5cqw #4ef2ff66,inset 0 0 6cqw #4ef2ff33;overflow:hidden;transition:box-shadow .3s}
+  #holo::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#4ef2ff12 0 .4cqw,#0000 .4cqw 1.2cqw);pointer-events:none}
+  #holo.speak{box-shadow:0 0 9cqw #4ef2ffaa,inset 0 0 6cqw #4ef2ff55}
+  #holo img{position:absolute;left:50%;bottom:-1cqw;translate:-50% 0;filter:drop-shadow(0 0 1.2cqw #4ef2ffaa) saturate(.85) brightness(1.08)}
+  #holo b{position:absolute;right:2cqw;top:1.5cqw;font-size:2.8cqw;color:#9ff6ff;letter-spacing:0}
+  #thud{position:absolute;top:0;left:0;right:0;padding:2.5cqw 3cqw;z-index:4}
+  .live{display:flex;justify-content:space-between;align-items:center;font-size:3.4cqw}
+  .live b{background:var(--red);padding:.2cqw 2cqw;border-radius:1cqw;margin-right:1.5cqw}
+  #views{font-variant-numeric:tabular-nums}
+  #gauge{display:flex;height:6cqw;border-radius:3cqw;overflow:hidden;margin-top:1.8cqw;border:.4cqw solid #ffffff40;background:linear-gradient(90deg,#2d7dff,var(--cy))}
+  #gG{background:linear-gradient(90deg,#9e0c25,var(--red));transition:width 1.2s ease;border-right:.6cqw solid #fff}
+  .glab{display:flex;justify-content:space-between;font-weight:700;font-size:3.5cqw;margin-top:1cqw;font-variant-numeric:tabular-nums}
+  #gGl{color:#ff8a9a}#gNl{color:#9fe6ff}
+  #tpor{position:absolute;left:-3cqw;bottom:54cqw;z-index:3;transition:opacity .25s,transform .25s}
+  #tpor.out{opacity:0;transform:translateX(-8cqw)}
+  #tpor img,#tpor svg{display:block}
+  #tpor svg{width:66cqw;height:72cqw}
+  #tlab{position:absolute;left:0;right:0;top:113cqw;text-align:center;font-size:3.3cqw;font-weight:700;z-index:4}
+  #tlab span{background:#000c;padding:.6cqw 2.5cqw;border-radius:1.5cqw}
+  #chat{position:absolute;right:2cqw;top:30cqw;width:36cqw;height:80cqw;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:1cqw;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%);font-size:3cqw;line-height:1.25;pointer-events:none}
+  #chat div{background:#000a;border-radius:1.5cqw;padding:1cqw 1.8cqw;animation:cin .3s ease-out;overflow-wrap:anywhere}
+  @keyframes cin{from{transform:translateX(6cqw);opacity:0}}
+  #offair{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:Anton,sans-serif;font-size:12cqw;color:#fffa;z-index:4}
+  #tbar{position:absolute;left:2.5cqw;right:2.5cqw;bottom:2.5cqw;display:flex;gap:2.5cqw;z-index:8}
+  #tbar .btn{flex:1;min-height:12.5cqw}
+  #obj{font-family:Anton,sans-serif;font-weight:400;font-size:6.4cqw;background:var(--red);color:#fff;box-shadow:0 1cqw 0 #8a0018}
+  [data-sc=trial] #dlg{bottom:17.5cqw}
+  [data-sc=trial] #por,[data-sc=fin] #por,[data-sc=close] #por{display:none}
+  </style>
+  <div id="trial" class="lay hide">
+    <img id="tbg" src="img/trial.jpg" alt="">
+    <div id="tfade"></div>
+    <div id="holo"><b>PRESIDING ARBITER · LIVE</b></div>
+    <div id="thud">
+      <div class="live"><span><b>LIVE</b><span id="views">2,481,033</span> watching</span><span></span></div>
+      <div id="gauge"><div id="gG" style="width:89%"></div></div>
+      <div class="glab"><span id="gGl">GUILTY 89%</span><span id="gNl">NOT GUILTY 11%</span></div>
+    </div>
+    <div id="tpor" class="out"></div>
+    <div id="tlab"></div>
+    <div id="chat" aria-live="off"></div>
+    <div id="offair" class="hide">OFF AIR</div>
+  </div>
+  <div id="tbar" class="hide"><button id="tfiles" class="btn y">CASE FILES</button><button id="obj" class="btn">OBJECT!</button></div>
+
+  <!-- Closing argument -->
+  <style>
+  #close{z-index:6;background:#0b0818 radial-gradient(circle at 50% 0,#163650,#0b0818 60%);padding:4cqw 4cqw 3cqw;display:flex;flex-direction:column;gap:2cqw}
+  #close h2{font-family:Anton,sans-serif;font-weight:400;font-size:8cqw;margin:0;line-height:1;color:var(--yel)}
+  #close .lead{font-size:3.3cqw;opacity:.85;margin:0}
+  #slots{display:grid;gap:1.6cqw}
+  .slot{display:grid;grid-template-columns:13cqw minmax(0,1fr);gap:2cqw;align-items:center}
+  .slot .t{font-weight:700;color:var(--amb);font-size:3.8cqw;font-variant-numeric:tabular-nums}
+  .drop{min-height:15.5cqw;border:.5cqw dashed #ffffff45;border-radius:2.5cqw;display:flex;align-items:center;padding:1cqw 2cqw;font-size:3.2cqw;color:#ffffff99;font-style:italic}
+  .drop.hot{border-color:var(--yel);background:#f4d35e1c}
+  .drop.bad{animation:bad .6s;border-color:var(--red)}
+  @keyframes bad{25%{transform:translateX(-2cqw)}75%{transform:translateX(2cqw)}}
+  #tray{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center;flex:1;align-content:center}
+  .card{width:28.5cqw;background:#f4ead2;color:#1a1420;border-radius:2cqw;padding:1cqw;font-size:2.9cqw;line-height:1.2;text-align:center;touch-action:none;cursor:grab;font-style:normal;font-weight:600}
+  .card svg{width:100%;height:auto;display:block;border-radius:1.2cqw;margin-bottom:.8cqw}
+  .card.sel{outline:.9cqw solid var(--amb)}
+  .drop .card{width:100%;display:grid;grid-template-columns:18cqw minmax(0,1fr);text-align:left;align-items:center;gap:2cqw;padding:.6cqw}
+  .drop .card svg{margin:0}
+  .ghost{position:absolute;z-index:50;pointer-events:none;opacity:.92;transform:rotate(-3deg) scale(1.05);box-shadow:0 3cqw 6cqw #000a}
+  #argue{min-height:12.5cqw}
+  </style>
+  <div id="close" class="lay hide">
+    <h2>Closing argument</h2>
+    <p class="lead">Rebuild the night for the jury. Drag each panel into its moment, or tap a panel then tap a slot. Tap a placed panel to take it back.</p>
+    <div id="slots"></div>
+    <div id="tray"></div>
+    <button id="argue" class="btn pri" disabled>Present the truth</button>
+  </div>
+
+  <!-- HUD + action bar -->
+  <style>
+  #hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:2cqw;padding:3cqw 3cqw 6cqw;background:linear-gradient(#000d,#0000);z-index:5;pointer-events:none}
+  #hud>*{pointer-events:auto}
+  #objt{flex:1;font-size:3.5cqw;line-height:1.3;text-shadow:0 1px 3px #000;padding-top:1cqw}
+  #objt b{color:var(--yel);font-weight:700}
+  #objt{padding-right:13cqw}
+  #menuB{position:absolute;top:2.5cqw;right:3cqw;z-index:11;width:11cqw;height:11cqw;border-radius:50%;background:#000a;border:.4cqw solid #d9b46a90;display:grid;place-items:center}
+  #menuB svg{width:5cqw;height:5cqw}
+  [data-sc=title] #menuB,[data-sc=intro] #menuB,[data-sc=end] #menuB{display:none}
+  #sys{z-index:45;background:#05060cee;display:grid;place-items:center;padding:6cqw}
+  #sysp{width:100%;background:#0d1426;border:.5cqw solid #d9b46a90;border-radius:3cqw;padding:5cqw;display:grid;gap:2.5cqw}
+  #sysp h2{font-family:Anton,sans-serif;font-weight:400;font-size:8cqw;margin:0;color:var(--yel)}
+  #sysp p{margin:0;font-size:3.5cqw;color:#d8d4ee}
+  #sysp .btn{width:100%;text-align:left;font-size:4cqw}
+  .slotb{display:grid!important;gap:.4cqw;padding:2.4cqw 3.5cqw!important;text-align:left}
+  .slotb small{font-weight:400;opacity:.75;font-size:3.2cqw}
+  #abar{position:absolute;left:2.5cqw;right:2.5cqw;bottom:2.5cqw;display:flex;gap:2cqw;z-index:9}
+  #abar button{flex:1;min-height:11.5cqw;border-radius:2.2cqw;background:#0d1426e8;border:.4cqw solid #d9b46a80;color:#f3e6c6;font-weight:700;font-size:3.6cqw;display:flex;align-items:center;justify-content:center;gap:1.4cqw;position:relative}
+  #abar svg{width:4.6cqw;height:4.6cqw;flex:none}
+  #abar .lock{opacity:.45}
+  #abar .pulse{animation:fpulse 1s infinite;border-color:var(--yel);color:var(--yel)}
+  @keyframes fpulse{50%{box-shadow:0 0 0 2.2cqw #f4d35e44;transform:scale(1.05)}}
+  #cnt{position:absolute;top:-1.8cqw;right:-1cqw;background:var(--red);color:#fff;border-radius:3cqw;font-size:2.8cqw;padding:0 1.4cqw;line-height:1.5}
+  </style>
+  <div id="hud" class="hide"><div id="objt"></div></div>
+  <div id="abar" class="hide">
+    <button id="binsp"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 12.6l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>INSPECT</button>
+    <button id="bmove"><svg viewBox="0 0 20 20"><path d="M10 1l3 4h-2v4h4V7l4 3-4 3v-2h-4v4h2l-3 4-3-4h2v-4H5v2l-4-3 4-3v2h4V5H7z" fill="currentColor"/></svg>MOVE</button>
+    <button id="fbtn"><svg viewBox="0 0 20 20"><path d="M1 4h7l2 2h9v11H1z" fill="currentColor"/></svg>CASE FILES<span id="cnt">1</span></button>
+  </div>
+
+  <!-- Dialogue -->
+  <style>
+  #por{position:absolute;left:0;right:0;bottom:44cqw;height:110cqw;z-index:7;pointer-events:none;overflow:hidden}
+  #por img,#por svg{position:absolute;left:1cqw;bottom:0}
+  #por svg{width:60cqw;height:66cqw}
+  #por img.holo{filter:drop-shadow(0 0 2cqw #4ef2ff) hue-rotate(150deg) saturate(.5) brightness(1.15);opacity:.92}
+  #por.pop img,#por.pop svg{animation:pop .35s ease-out}
+  @keyframes pop{from{transform:translateY(10cqw);opacity:0}}
+  #dlg{position:absolute;left:2.5cqw;right:2.5cqw;bottom:16.5cqw;height:38cqw;background:var(--pan);border:.5cqw solid #d9b46a70;border-radius:2.5cqw;padding:6.5cqw 4.5cqw 4cqw;z-index:8;cursor:pointer;box-shadow:0 0 0 .4cqw #000a}
+  [data-sc=fin] #dlg,[data-sc=close] #dlg{bottom:2.5cqw}
+  #nm{position:absolute;top:-4.6cqw;left:3cqw;padding:.6cqw 3.4cqw;border-radius:1.2cqw;font-weight:700;font-size:4cqw;color:#fff;box-shadow:0 .6cqw 0 #0006;border:.4cqw solid #ffffff40}
+  #tx{white-space:pre-wrap;font-size:4cqw;line-height:1.35}
+  #tx.nar{font-style:italic;color:#cfd8ff}
+  #tx.think{font-style:italic;color:#8fd3ff}
+  #tx.think::before{content:'( ';opacity:.6}#tx.think::after{content:' )';opacity:.6}
+  #tx.cx{color:var(--grn);font-weight:600}
+  #more{position:absolute;right:4cqw;bottom:2.8cqw;border:1.6cqw solid transparent;border-top-color:#fff;border-bottom:0;animation:blink .8s infinite}
+  #cxnav{display:flex;justify-content:space-between;align-items:center;margin-top:1.2cqw;font-size:3.2cqw;color:#ffffffb0;gap:2cqw}
+  #cxnav button{width:11cqw;height:11cqw;border-radius:50%;background:#ffffff1c;font-size:4.5cqw;flex:none}
+  #cxtag{position:absolute;top:-4.6cqw;right:3cqw;padding:.6cqw 2.6cqw;border-radius:1.2cqw;background:#0d3a1c;color:var(--grn);font-size:3.2cqw;font-weight:700}
+  #choices{position:absolute;left:5cqw;right:5cqw;bottom:55cqw;display:grid;gap:2cqw;z-index:10;background:#070b18ee;border:.5cqw solid #d9b46a90;border-radius:3cqw;padding:3.5cqw;box-shadow:0 2cqw 6cqw #000c}
+  #choices p{margin:0 0 .5cqw;font-weight:700;color:var(--gold);font-size:3.8cqw}
+  #choices button{background:#f4ecd8;color:#16121f;font-weight:700;padding:2.6cqw 3.5cqw;border-radius:2cqw;border-left:1.6cqw solid var(--red);text-align:left;min-height:11.5cqw;font-size:3.9cqw}
+  #choices button{position:relative}
+  #choices button.asked{background:#e3dccb;border-left-color:#2fae5a;color:#4a4450;padding-right:11cqw}
+  .tick{position:absolute;right:2.4cqw;top:50%;width:6.4cqw;height:6.4cqw;margin-top:-3.2cqw;border-radius:50%;background:#22b455;box-shadow:0 0 0 .5cqw #fff,0 .6cqw 1.4cqw #0006}
+  .tick::after{content:'';position:absolute;left:2.2cqw;top:1.1cqw;width:1.6cqw;height:3.2cqw;border:solid #fff;border-width:0 .8cqw .8cqw 0;transform:rotate(45deg)}
+  #choices.in{animation:chIn .32s cubic-bezier(.2,.9,.3,1.15)}
+  #choices.in>*{animation:itIn .34s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*55ms + 90ms)}
+  @keyframes chIn{from{opacity:0;transform:translateY(5cqw) scale(.94)}}
+  @keyframes itIn{from{opacity:0;transform:translateX(-7cqw)}}
+  #dlg.in{animation:dlgIn .38s cubic-bezier(.2,.9,.3,1.12);transform-origin:50% 100%}
+  @keyframes dlgIn{from{opacity:0;transform:translateY(7cqw) scaleY(.55)}}
+  #nm.nin{animation:nmIn .3s ease-out}
+  @keyframes nmIn{from{opacity:0;transform:translateX(-6cqw)}}
+  #choices .loc{display:grid;grid-template-columns:21cqw minmax(0,1fr);gap:3cqw;align-items:center;padding:1.6cqw;border-left:0;background:#16203a;color:#f3e6c6;border:.4cqw solid #d9b46a70;min-height:0}
+  #choices .loc.here{border-color:var(--yel)}
+  .th{position:relative;width:21cqw;height:21cqw;border-radius:1.6cqw;overflow:hidden;display:grid;place-items:center;background-color:#222}
+  .th.noise{background:#333 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:static .35s steps(4) infinite}
+  @keyframes static{0%{background-position:0 0}25%{background-position:-40px 30px}50%{background-position:30px -50px}75%{background-position:-60px -20px}}
+  .th b{font-family:Anton,sans-serif;font-size:11cqw;color:#fff;text-shadow:0 0 2cqw #000,0 0 1cqw #000}
+  .th em{position:absolute;right:-1cqw;bottom:2.2cqw;font-style:normal;font-family:Anton,sans-serif;font-size:2.7cqw;line-height:1;color:#ff3355;border:.55cqw solid #ff3355;border-radius:1cqw;padding:.6cqw 1.2cqw;background:#fffffff0;transform:rotate(-14deg);box-shadow:0 .4cqw 1cqw #0008}
+  .ln{display:grid;gap:.8cqw}.ln b{font-size:4.2cqw}.ln small{font-weight:400;font-size:3.2cqw;opacity:.75}.ln .mt{font-style:italic;color:#8fd3ff;opacity:1}
+  #stage.lens{cursor:zoom-in}#stage.lens [data-hs]{cursor:zoom-in}
+  #stage.lens::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0000 45%,#000a 100%);box-shadow:inset 0 0 0 .8cqw #f4d35e66}
+
+  #choices button.end{background:#ffffff18;color:#fff;border-left-color:#ffffff50}
+  #choices button.lock{opacity:.5}
+  </style>
+  <div id="por"></div>
+  <div id="dlg" class="hide" role="button" tabindex="0" aria-label="Advance dialogue">
+    <div id="nm"></div><div id="cxtag" class="hide">TESTIMONY</div>
+    <div id="tx" aria-live="polite"></div>
+    <div id="cxnav" class="hide"><button id="cxp" aria-label="Previous statement">◀</button><span id="cxpos"></span><button id="cxn" aria-label="Next statement">▶</button></div>
+    <i id="more"></i>
+  </div>
+  <div id="choices" class="hide"></div>
+
+  <!-- Case files -->
+  <style>
+  .modal{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;padding:4cqw}
+  #files{position:absolute;left:0;right:0;top:0;bottom:15.5cqw;z-index:20;background:linear-gradient(#0000 30%,#000a 70%)}
+  #fpanel{position:absolute;left:2.5cqw;right:2.5cqw;bottom:1.5cqw;background:linear-gradient(#162241f7,#0b1124f7);border:.5cqw solid #d9b46a;border-radius:3cqw;padding:2.6cqw 3cqw 3cqw;box-shadow:0 0 0 .4cqw #000a,0 -2cqw 6cqw #000a;animation:fpIn .3s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes fpIn{from{opacity:0;transform:translateY(8cqw)}}
+  .fhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2cqw}
+  #ftabs{display:flex;gap:1.5cqw}
+  #ftabs button{padding:1.2cqw 3.4cqw;border-radius:1.6cqw;font-weight:700;font-size:3.5cqw;background:#ffffff14;color:#cfc6ad;min-height:9cqw}
+  #ftabs button.on{background:var(--gold);color:#1b1400}
+  #fclose{width:9cqw;height:9cqw;border-radius:50%;background:#ffffff18;font-size:4cqw}
+  #fp{font-size:3.3cqw;margin:0 0 2cqw;color:#ffd98a}
+  #fview{display:grid;grid-template-columns:30cqw minmax(0,1fr);gap:3cqw;height:30cqw;animation:fvIn .25s ease-out}
+  @keyframes fvIn{from{opacity:.3;transform:translateX(2cqw)}}
+  #fimg{width:30cqw;height:30cqw;border-radius:2cqw;overflow:hidden;background:#0b0d1a;border:.4cqw solid #d9b46a80;display:grid;place-items:center}
+  #fdesc{overflow:auto;font-size:3.3cqw;line-height:1.38;color:#e8e2d2}
+  #fdesc b{display:block;font-size:4cqw;color:var(--yel);margin-bottom:1cqw;line-height:1.15}
+  #fdesc .upd{display:block;color:var(--grn);margin-top:1.4cqw}
+  #fact{display:flex;justify-content:center;gap:3cqw;margin:2.4cqw 0 .4cqw}
+  #fact .btn{min-height:10cqw;min-width:32cqw;font-size:3.8cqw}
+  #finsp{display:flex;align-items:center;justify-content:center;gap:1.6cqw}#finsp svg{width:4.4cqw;height:4.4cqw}
+  #fpres{font-family:Anton,sans-serif;font-weight:400;font-size:5cqw!important}
+  #flist{display:flex;gap:2cqw;overflow-x:auto;scroll-snap-type:x proximity;padding:2cqw .4cqw .6cqw;margin-top:1.6cqw;border-top:.3cqw solid #ffffff18;scrollbar-width:none;touch-action:pan-x;cursor:grab}
+  #flist::-webkit-scrollbar{display:none}
+  .ev{flex:none;width:17cqw;scroll-snap-align:start;display:grid;gap:.8cqw;justify-items:center;align-content:start;font-size:2.5cqw;line-height:1.12;text-align:center;position:relative;color:#d8d0bc}
+  .ev .t{width:17cqw;height:17cqw;border-radius:1.6cqw;overflow:hidden;display:grid;place-items:center;background:#0b0d1a;border:.5cqw solid #ffffff22;transition:transform .15s,border-color .15s}
+  .ev.sel .t{border-color:var(--yel);transform:translateY(-1cqw);box-shadow:0 0 3cqw #f4d35e55}
+  .ev.sel{color:var(--yel)}
+  .ev .dot{position:absolute;top:.4cqw;right:.4cqw;width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--grn);box-shadow:0 0 0 .5cqw #0b0d1a}
+  #abar button,#tbar .btn{transition:transform .15s,box-shadow .15s,background .15s}
+  #abar button.on,#tfiles.on{transform:translateY(-1.4cqw);background:#2c2510;border-color:var(--yel);color:var(--yel);box-shadow:0 1.2cqw 0 #6a5010,0 0 5cqw #f4d35e66}
+  #tfiles.on{background:#fff3c2;color:#1b1400}
+  #fimg img,.evi img,.ev .t img{max-width:90%;max-height:90%;object-fit:contain;display:block}
+  #fimg img.cover,.evi img.cover,.ev .t img.cover{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+  img.top{object-position:50% 8%}
+  #fimg svg,.evi svg,.ev .t svg{width:82%;height:82%}
+  </style>
+  <div id="files" class="hide" role="dialog" aria-label="Case files"><div id="fpanel">
+    <div class="fhd"><div id="ftabs" role="tablist"><button data-t="ev" class="on" role="tab">Evidence</button><button data-t="pr" role="tab">Profiles</button></div><button id="fclose" aria-label="Close case files">✕</button></div>
+    <p id="fp"></p>
+    <div id="fview"><div id="fimg"></div><div id="fdesc"></div></div>
+    <div id="fact"><button id="finsp" class="btn y"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 12.6l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>INSPECT</button><button id="fpres" class="btn pri">PRESENT!</button></div>
+    <div id="flist"></div>
+  </div></div>
+
+  <!-- 3D inspection -->
+  <style>
+  #m3{background:radial-gradient(circle at 50% 42%,#222748,#05060c 72%);z-index:21}
+  #m3h{font-size:3.5cqw;color:#d8d4ee;margin:1cqw 0 0}
+  #cv{flex:1;width:100%;touch-action:none;cursor:grab;display:block}
+  #tapn{position:absolute;transform:translate(-50%,-150%);background:#000d;border:.3cqw solid #ffffff50;padding:1cqw 2.6cqw;border-radius:2cqw;font-size:3.3cqw;font-weight:600;white-space:nowrap;pointer-events:none;animation:tapn 1.8s forwards}
+  @keyframes tapn{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+  #found{background:#0d2a17;border:.5cqw solid var(--grn);color:var(--grn);padding:3cqw;border-radius:2.5cqw;font-size:3.6cqw;font-weight:600}
+  #zrow{display:flex;gap:2.5cqw;margin-top:2.5cqw;align-items:center}
+  #zrow .btn{flex:none;width:13cqw;font-size:6cqw;padding:0}
+  #zrow #m3done{flex:1;width:auto;font-size:4.2cqw}
+  #zl{font-size:3.3cqw;opacity:.8;width:14cqw;text-align:center;font-variant-numeric:tabular-nums}
+  </style>
+  <div id="m3" class="modal hide" role="dialog" aria-label="3D inspection">
+    <div class="mh"><h2 id="m3t"></h2><button id="m3x" class="btn pri" style="min-height:10cqw;font-size:3.8cqw">Done</button></div>
+    <p id="m3h"></p>
+    <canvas id="cv" aria-label="Rotatable 3D evidence. Drag to rotate, pinch or use the zoom buttons."></canvas>
+    <div id="tapn" class="hide"></div>
+    <div id="found" class="hide"></div>
+    <div id="zrow"><button id="zm" class="btn" aria-label="Zoom out">−</button><span id="zl">100%</span><button id="zp" class="btn" aria-label="Zoom in">+</button><button id="m3done" class="btn pri">Done</button></div>
+  </div>
+
+  <!-- FX layers -->
+  <style>
+  #objx{position:absolute;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+  #cut{position:absolute;left:-10cqw;right:-10cqw;top:28%;height:52cqw;background:#0a1a3a url(img/s2.jpg) 30% 22%/115cqw auto no-repeat;border-block:1cqw solid #fff;transform:skewY(-6deg);animation:cut 1s ease-out forwards}
+  @keyframes cut{0%{transform:skewY(-6deg) translateX(-100%)}18%{transform:skewY(-6deg) translateX(0)}85%{opacity:1}100%{opacity:0}}
+  #objx svg{width:94cqw;position:relative;animation:objin 1s ease-out forwards}
+  @keyframes objin{0%{transform:scale(.2) rotate(-14deg)}22%{transform:scale(1.1) rotate(-4deg)}32%{transform:scale(1) rotate(-4deg)}85%{opacity:1}100%{opacity:0;transform:scale(1.03) rotate(-4deg)}}
+  #siren{z-index:31;background:#3a0008;display:grid;place-items:center;text-align:center;animation:sir .5s steps(2) infinite;padding:8cqw}
+  @keyframes sir{50%{background:#a0001a}}
+  #siren b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:14cqw;line-height:1}
+  #stamp{position:absolute;inset:0;z-index:29;display:grid;place-items:center;pointer-events:none}
+  #stamp div{font-family:Anton,sans-serif;font-size:11cqw;line-height:1;padding:3cqw 5cqw;border:1.4cqw solid currentColor;border-radius:3cqw;transform:rotate(-8deg);text-align:center;background:#000c;animation:stin 1.8s ease-out forwards}
+  #stamp small{display:block;font-family:'Chakra Petch';font-size:4cqw;font-weight:700;margin-top:1cqw}
+  @keyframes stin{0%{transform:rotate(-8deg) scale(2.4);opacity:0}15%{transform:rotate(-8deg) scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+  #banner{position:absolute;left:0;right:0;top:42%;z-index:29;background:#0d3a1c;border-block:.8cqw solid var(--grn);text-align:center;padding:3cqw;pointer-events:none;animation:ban 1.6s ease-in-out forwards}
+  #banner b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:10cqw;color:var(--grn);line-height:1}
+  @keyframes ban{0%{transform:translateX(100%)}18%,82%{transform:none}100%{transform:translateX(-100%)}}
+  #toast{position:absolute;left:50%;top:3cqw;z-index:40;background:#0d2a17;color:var(--grn);border:.4cqw solid var(--grn);padding:2cqw 4cqw;border-radius:6cqw;font-size:3.5cqw;font-weight:700;white-space:nowrap;transform:translate(-50%,-30cqw);pointer-events:none}
+  #toast.show{animation:toast 2.6s ease}
+  @keyframes toast{0%,100%{transform:translate(-50%,-30cqw)}12%,85%{transform:translate(-50%,0)}}
+  #flash{position:absolute;inset:0;background:#fff;z-index:35;pointer-events:none;opacity:0}
+  #flash.on{animation:fl .5s}
+  @keyframes fl{0%{opacity:.85}100%{opacity:0}}
+  #fade{position:absolute;inset:0;background:#000;z-index:34;pointer-events:none;opacity:0;transition:opacity .35s}
+  #fade.on{opacity:1}
+  #end{z-index:25;background:#06070f radial-gradient(circle at 50% 30%,#10305a,#06070f 70%);display:grid;place-items:center;text-align:center;padding:8cqw}
+  #end .big{font-family:Anton,sans-serif;font-size:15cqw;line-height:1;color:var(--cy);border:1.2cqw solid var(--cy);border-radius:3cqw;padding:2cqw 4cqw;transform:rotate(-5deg);display:inline-block;margin-bottom:4cqw}
+  #end img{width:34cqw;display:block;margin:0 auto 3cqw}
+  #end h2{font-family:Anton,sans-serif;font-weight:400;font-size:9cqw;margin:0 0 2cqw}
+  #end p{margin:0 0 3cqw;color:#d8d4ee}
+  </style>
+  <button id="menuB" aria-label="Menu: save, load, title"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="#f3e6c6" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div id="sys" class="lay hide" role="dialog" aria-label="Menu"><div id="sysp"></div></div>
+  <style>
+  #evp{z-index:33;background:#000c;display:grid;place-items:center;cursor:pointer}
+  .evc{width:78cqw;background:linear-gradient(#1a2440,#0d1426);border:.6cqw solid var(--gold);border-radius:3cqw;padding:4cqw;text-align:center;animation:evIn .5s cubic-bezier(.2,.9,.3,1.25);box-shadow:0 0 8cqw #f4d35e33}
+  .evh{font-family:Anton,sans-serif;font-size:6cqw;color:var(--yel);line-height:1}
+  .evi{width:58cqw;height:58cqw;margin:3.5cqw auto;border-radius:2cqw;background:radial-gradient(circle,#2f3658,#0b0d1a);display:grid;place-items:center;overflow:hidden;position:relative}
+  .evi::after{content:'';position:absolute;inset:-50%;background:linear-gradient(115deg,#0000 42%,#ffffff40 50%,#0000 58%);animation:shine 1.4s .35s ease-out both}
+  @keyframes shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+  #evpn{font-size:5.2cqw;display:block;line-height:1.2}
+  .evc p{margin:1.2cqw 0 2.5cqw;color:var(--grn);font-weight:700}
+  .evc small{opacity:.65}
+  @keyframes evIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}}
+  </style>
+  <div id="evp" class="lay hide" role="dialog" aria-label="New evidence"><div class="evc"><div class="evh">NEW EVIDENCE</div><div id="evpi" class="evi"></div><b id="evpn"></b><p>added to Case Files</p><small>Tap to continue</small></div></div>
+  <div id="objx" class="hide"></div>
+  <div id="siren" class="lay hide"><div><b>AUDIT COMPLETE</b><p>Clause 404 hold released.<br>VeriCast trial resuming. Live.</p></div></div>
+  <div id="stamp" class="hide"></div>
+  <div id="banner" class="hide"></div>
+  <div id="toast"></div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+  <div id="end" class="lay hide"><div><div class="big">NOT GUILTY</div><img src="img/colef_3.webp" alt="Cole, free"><h2>Case 0 closed</h2><p>The jury locked at 99% NOT GUILTY. Cole walked free on air, and he’s offered to be your mentor.</p><p id="estat"></p><p style="color:var(--amb);font-weight:700">Case 1 — coming soon</p><button id="replay" class="btn pri" style="padding:0 10cqw;margin-top:2cqw">Play again</button></div></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),stage=$('#stage');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const busy={d:0,m:0};let gen=0;
+
+/* ---------------- audio ---------------- */
+let AC=null,muted=false;
+function tone(f,d=.08,type='square',v=.05,slide=0,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const sfx={blip:()=>tone(820,.03,'square',.018),click:()=>tone(660,.04,'triangle',.05),ding:()=>{tone(988,.12,'triangle',.08);tone(1319,.25,'triangle',.08,0,.1)},
+ obj:()=>{tone(180,.4,'sawtooth',.1,90);tone(360,.35,'square',.05,0,.03);tone(540,.3,'square',.04,0,.06)},bad:()=>tone(150,.4,'sawtooth',.08,80),
+ siren:()=>{for(let i=0;i<5;i++)tone(560,.45,'sawtooth',.05,980,i*.5)},gavel:()=>{tone(110,.2,'square',.12,60);tone(110,.2,'square',.12,60,.28)}};
+
+
+/* ---------------- characters & sprites ---------------- */
+const PAL={
+ cole:{nm:'Cole',c:'#6a5440'},miller:{nm:'Det. Miller',c:'#4a4f5a'},lena:{nm:'Lena',c:'#3f7fb5'},cop:{nm:'Officer',c:'#22345e'},
+ arb:{nm:'Presiding Arbiter',c:'#0d7f8f'},you:{nm:'You',c:'#c21f3a'},nar:{nm:'',c:''},think:{nm:'',c:''}};
+const LAB={arb:'Presiding Arbiter · via drone',miller:'Prosecution · Det. Sarah Miller',lena:'Witness · Lena, broadcast director',cole:'Defendant · Cole'};
+// pose index per mood (n neutral, a angry/firm, s shocked, w worried, h happy/confident) + natural heights of each cut pose
+const SPR={
+ cole:{m:{n:0,a:1,s:2,w:0,h:3},h:[447,471,462,461],k:.2},
+ colef:{m:{n:0,a:1,s:2,w:0,h:3},h:[430,429,419,431],k:.21},
+ miller:{m:{h:0,n:1,a:2,s:2,w:3},h:[372,370,370,371],k:.25},
+ cop:{m:{a:0,n:1,s:2,h:3,w:1},h:[351,351,335,351],k:.26},
+ arb:{m:{n:0,h:1,a:2,s:2,w:3},h:[296,343,284,289],k:.22},
+ lena:{m:{n:0,h:0,s:1,w:2,a:3},h:[494,492,476,477],k:.19}};
+const sprKey=w=>w==='cole'&&S.f.freed?'colef':w;
+function sprImg(w,m,k){const key=sprKey(w),s=SPR[key];if(!s)return '';const i=s.m[m]??0;return `<img src="img/${key}_${i}.webp" style="height:${(s.h[i]*(k||s.k)).toFixed(1)}cqw" alt=""${w==='arb'&&!k?' class="holo"':''}>`}
+Object.keys(SPR).forEach(k=>SPR[k].h.forEach((_,i)=>{new Image().src=`img/${k}_${i}.webp`}));
+function face(m){const E={
+ n:'<ellipse cx="84" cy="94" rx="4" ry="5"/><ellipse cx="116" cy="94" rx="4" ry="5"/><path d="M74 82 L92 81 M108 81 L126 82"/><path d="M90 124 Q100 127 110 124" fill="none"/>',
+ s:'<circle cx="84" cy="94" r="6.5" fill="#fff"/><circle cx="116" cy="94" r="6.5" fill="#fff"/><circle cx="84" cy="94" r="2.6"/><circle cx="116" cy="94" r="2.6"/><path d="M73 74 Q83 68 93 73 M107 73 Q117 68 127 74" fill="none"/><ellipse cx="100" cy="127" rx="6" ry="8"/>',
+ a:'<ellipse cx="84" cy="95" rx="4" ry="4"/><ellipse cx="116" cy="95" rx="4" ry="4"/><path d="M74 79 L93 86 M107 86 L126 79"/><path d="M89 126 L111 126" fill="none"/>',
+ w:'<ellipse cx="84" cy="95" rx="4" ry="5"/><ellipse cx="116" cy="95" rx="4" ry="5"/><path d="M74 85 L92 79 M108 79 L126 85"/><path d="M90 128 Q100 122 110 128" fill="none"/>',
+ h:'<ellipse cx="84" cy="94" rx="4" ry="4.5"/><ellipse cx="116" cy="94" rx="4" ry="4.5"/><path d="M74 83 L92 82 M108 77 L126 80"/><path d="M89 124 Q102 128 112 119" fill="none"/>'};
+ return `<g fill="#1a1216" stroke="#1a1216" stroke-width="3" stroke-linecap="round">${E[m]||E.n}</g>`}
+// Lena has no sprite in the asset pack yet: drawn placeholder bust
+const por=(w,m='n')=>sprImg(w,m);
+
+/* ---------------- evidence ---------------- */
+const IC={
+ badge:'<path d="M20 3 L35 9 Q35 28 20 37 Q5 28 5 9Z" fill="#9fb7d9" stroke="#3a5a8a" stroke-width="2"/><path d="M13 20h14M20 13v14M15 26h10" stroke="#24406a" stroke-width="2"/>',
+ talk:'<path d="M5 8 h30 v18 h-16 l-8 7 v-7 h-6Z" fill="#9fd0ff"/><path d="M10 14h20M10 20h14" stroke="#234" stroke-width="2"/>',
+ talk2:'<path d="M5 8 h30 v18 h-16 l-8 7 v-7 h-6Z" fill="#c9a77c"/><path d="M10 14h20M10 20h14" stroke="#3a2a1a" stroke-width="2"/>',
+ wine:'<path d="M16 3 h8 v9 q6 4 6 12 v13 h-20 v-13 q0-8 6-12Z" fill="#7a1020"/><path d="M10 26 l20 -2 v13 h-20Z" fill="#b01a35"/><path d="M30 30 l5 3 l-3 4 M8 32 l-4 2 l3 3" fill="none" stroke="#ddd" stroke-width="1.5"/>',
+ trophy:'<path d="M20 1 L22 8 H18Z" fill="#8a1426"/><rect x="19" y="8" width="2" height="20" fill="#c9a052"/><path d="M6 11 Q20 8 34 11" stroke="#c9a052" stroke-width="2" fill="none"/><path d="M6 11 l-3 9 h6Z M34 11 l-3 9 h6Z" stroke="#8a6a2c" fill="none"/><path d="M2 20 h8 q-4 4 -8 0Z M30 20 h8 q-4 4 -8 0Z" fill="#c9a052"/><rect x="11" y="28" width="18" height="8" fill="#7d4a2a"/>',
+ note:'<rect x="8" y="5" width="24" height="31" rx="2" fill="#eee"/><rect x="14" y="2" width="12" height="6" rx="2" fill="#888"/><path d="M12 15h16M12 21h16M12 27h8" stroke="#555" stroke-width="2"/><text x="31" y="34" font-size="7" fill="#c00" font-weight="700" text-anchor="end">8cm</text>',
+ knife:'<rect x="3" y="16" width="23" height="10" rx="3" fill="#f2b21b"/><path d="M3 22 q10 -2 23 1 v3 h-23Z" fill="#1d1d1f"/><rect x="1" y="16" width="4" height="10" rx="2" fill="#1d1d1f"/><path d="M26 17 h6 l5 8 h-11Z" fill="#cfd6de"/><rect x="11" y="13.5" width="6" height="3" fill="#1d1d1f"/>',
+ script:'<path d="M9 4 h17 l6 6 v26 h-23Z" fill="#f4ead2"/><path d="M13 14h14M13 19h14M13 24h9" stroke="#776" stroke-width="2"/>',
+ desk:'<path d="M3 13 h34 v5 h-34Z" fill="#b8b2a6"/><path d="M6 18 v18 M34 18 v18" stroke="#6a655c" stroke-width="4"/><path d="M4 14 q3 6 1 11" stroke="#a0101e" stroke-width="3" fill="none"/>'};
+const ic=k=>`<svg viewBox="0 0 40 40">${IC[k]}</svg>`;
+const EVSVG={
+ badge:'<svg viewBox="0 0 100 100"><path d="M50 6 L88 20 Q88 66 50 94 Q12 66 12 20Z" fill="#9fb7d9" stroke="#24406a" stroke-width="4"/><path d="M50 16 L78 27 Q77 62 50 84 Q23 62 22 27Z" fill="none" stroke="#24406a" stroke-width="2"/><text x="50" y="44" text-anchor="middle" font-size="8.5" font-weight="700" fill="#16304f">JUSTICE AUDITOR</text><text x="50" y="68" text-anchor="middle" font-family="Anton" font-size="22" fill="#16304f">404</text></svg>',
+ wound:'<svg viewBox="0 0 100 100"><rect x="18" y="10" width="64" height="84" rx="5" fill="#6b4a2a"/><rect x="24" y="18" width="52" height="70" fill="#f4f1e8"/><rect x="38" y="6" width="24" height="10" rx="3" fill="#999"/><text x="50" y="27" text-anchor="middle" font-size="5.4" font-weight="700" fill="#333">PRELIMINARY AUTOPSY</text><circle cx="44" cy="42" r="8" fill="none" stroke="#555" stroke-width="1.5"/><path d="M40 50 v8 M48 50 v8 M30 70 q14 -12 28 0" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="47" cy="55" r="2.2" fill="#c0101e"/><path d="M58 64 L50 56" stroke="#c0101e" stroke-width="1.5"/><text x="57" y="70" font-size="7" font-weight="700" fill="#c0101e">8 cm ↑</text><path d="M30 78 h40 M30 83 h28" stroke="#888" stroke-width="1.5"/></svg>',
+ script:'<svg viewBox="0 0 100 100"><path d="M22 8 h44 l14 14 v70 h-58Z" fill="#f3ead3" stroke="#bbb"/><path d="M66 8 v14 h14" fill="#e2d6b8"/><text x="28" y="22" font-size="6" font-weight="700" fill="#222">VERICAST PRIME</text><text x="28" y="29" font-size="4.5" fill="#8a1a22">LIVE SCRIPT · 21:30</text>'+[0,1,2,3,4,5,6].map(i=>`<path d="M28 ${38+i*7} h${30+(i*13)%20}" stroke="#776" stroke-width="1.6"/>`).join('')+'</svg>'};
+const PRF={
+ cole:{n:'Cole',img:'img/cole_0.webp',fit:'cover top',on:()=>!!S.t.cole?.met,d:'Former FBI agent. Found at the scene holding the knife, now the defendant. Has spent three years building files on rigged VeriCast trials.'},
+ victor:{n:'Victor Vance',img:'img/ev_victor.jpg',fit:'cover',on:()=>!!S.f.sIntro,d:'Chief Arbiter of VeriCast and the face of livestream justice. The victim: found dead in his locked 40th-floor studio at 21:15.'},
+ lena:{n:'Lena',img:'img/lena_0.webp',fit:'cover top',on:()=>!!S.t.lena?.met,d:'VeriCast broadcast director. Watched the fight through the control-room glass and triggered the emergency stream.'},
+ miller:{n:'Det. Sarah Miller',img:'img/miller_1.webp',fit:'cover top',on:()=>!!S.f.sIntro,d:'Homicide detective running the scene. Sharp, skeptical of Auditors, and convinced Cole did it.'},
+ cop:{n:'Officer',img:'img/cop_1.webp',fit:'cover top',on:()=>!!S.f.copMet,d:'Uniformed officer guarding the entrance to VeriCast HQ. Follows the rules to the letter.'},
+ arb:{n:'Presiding Arbiter',img:'img/arb_0.webp',fit:'cover top',on:()=>!!S.f.hold,d:'The judge of VeriCast trials, projected live by drone. Rules the moment the jury gauge locks.'}};
+const prImg=k=>`<img src="${PRF[k].img}" alt="" class="${PRF[k].fit}">`;
+const evImg=k=>{const e=EV[k];return e.img?`<img src="${e.img}" alt="" class="${e.fit||''}">`:EVSVG[k]||ic(e.ic)};
+const EV={
+ badge:{n:'Auditor Badge',ic:'badge',img:'img/ev_badge.jpg',fit:'cover',d:'Tier 1 Independent Justice Auditor license. Carries the authority to invoke Clause 404 and enter an active VeriCast scene.'},
+ cole:{n:'Cole’s Account',ic:'talk2',img:'img/cole_0.webp',fit:'cover top',d:'Victor invited Cole to his studio at 21:00 to “negotiate” over Cole’s files on rigged VeriCast trials. They fought, Victor shoved him, and everything went black. He woke to find Victor dead and remembers nothing in between. He says he didn’t do it.'},
+ lena:{n:'Lena’s Statement',ic:'talk',img:'img/lena_0.webp',fit:'cover top',d:'Watched the fight through the control-room glass. Victor shoved Cole and both went down behind the desk, out of her sight. Then silence, for how long she doesn’t know. She unlocked the door and found Cole kneeling over Victor holding a knife, then triggered the emergency stream.'},
+ wine:{n:'Shattered Wine Bottle',ic:'wine',img:'img/ev_wine.jpg',fit:'cover',d:'Red wine spilled across the desk, right over the fallen trophy’s spire. Miller thinks the bottle broke in the fight.'},
+ trophy:{n:'Scales of Justice Trophy',ic:'trophy',img:'img/ev_trophy.jpg',fit:'cover',x3:1,d:'Victor’s award: brass scales on a wooden base, topped by a sharp 8 cm spire. Knocked over on the desk beside the broken wine bottle.',d2:'Updated: the spire tip is coated in red wine, and under the wine there’s clotted blood. This is the real weapon.'},
+ wound:{n:'Autopsy Note',ic:'note',img:'img/ev_wound.jpg',fit:'cover',d:'Single puncture wound to the neck, 8 cm deep, angled sharply upward.'},
+ knife:{n:'Utility Knife',ic:'knife',img:'img/ev_knife.jpg',fit:'cover',x3:1,d:'Yellow utility knife found on the floor near the body (marker 2). Cole’s fingerprints are on the handle. A lock stop on the slider only lets the blade out 3 cm.'},
+ script:{n:'Victor’s Script',ic:'script',img:'img/ev_script.jpg',fit:'cover',x3:1,d:'Victor’s notes for tonight’s 21:30 broadcast, left on the corner of his desk.',d2:'Updated: the back holds a terminal diagnosis (weeks to live) and a hand-drawn diagram of a spire entering a neck at an upward angle.'},
+ desk:{n:'Desk Edge Bloodstain',ic:'desk',img:'img/ev_desk.jpg',fit:'cover',d:'A small smear on the sharp corner of the desk. Lab match: Cole’s blood, not Victor’s. He hit his head here.'}};
+
+/* ---------------- state ---------------- */
+const S0=()=>({scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,tt:0,ti:0,tstep:0,place:{},miss:0});
+let S=S0();
+const ITEMS=['wine','trophy','wound','knife','script','desk'];
+const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||S.ev.trophy!==1||S.ev.script!==1;
+const extLeft=()=>!S.f.badge||!S.f.hold||!('lena' in S.ev)||!('cole' in S.ev);
+function hudUpd(){const f=S.f;let o='';
+ if(S.scene==='ext'){o=!f.badge?'Talk to the <b>officer</b> guarding the scene.':!f.hold?'Talk to <b>Cole</b>, the man in handcuffs.':!('lena' in S.ev)?(!studioLeft()?'Take <b>Lena’s</b> statement to finish the audit.':'Take <b>Lena’s</b> statement, or <b>MOVE</b> to the studio.'):'<b>MOVE</b> to Victor’s studio and investigate.'}
+ $('#objt').innerHTML=o;$('#cnt').textContent=Object.keys(S.ev).length;
+ const mv=$('#bmove');mv.classList.toggle('lock',!f.move);mv.setAttribute('aria-label',f.move?'Move':'Move (locked)')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function flash(){const e=$('#flash');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function shake(){app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake')}
+function pulse(id,on=1){$(id).classList.toggle('pulse',!!on)}
+function addEv(id,cb){if(id in S.ev){cb&&cb();return}S.ev[id]=0;hudUpd();sfx.ding();busy.m=1;const p=$('#evp');$('#evpi').innerHTML=evImg(id);$('#evpn').textContent=EV[id].n;p.classList.remove('hide');
+ p.onclick=()=>{p.classList.add('hide');busy.m=0;sfx.click();cb&&cb()}}
+const gotEv=id=>r=>{addEv(id,r);return 'wait'};
+function stamp(t,sub,col){const e=$('#stamp');e.innerHTML=`<div style="color:${col}">${t}<small>${sub}</small></div>`;e.classList.remove('hide');setTimeout(()=>e.classList.add('hide'),1800)}
+function banner(t,sub){const e=$('#banner');e.innerHTML=`<b>${t}</b>${sub}`;e.classList.remove('hide');e.style.animation='none';void e.offsetWidth;e.style.animation='';setTimeout(()=>e.classList.add('hide'),1600)}
+function burstPath(){let s='';for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?1:1.18+((i*7)%5)*.03;s+=(i?'L':'M')+(150+Math.cos(a)*138*r).toFixed(1)+' '+(80+Math.sin(a)*62*r).toFixed(1)}return s+'Z'}
+function objection(cb,word='OBJECT!'){sfx.obj();const fs=word.length>8?46:66,o=$('#objx');o.innerHTML=`<div id="cut"></div><svg viewBox="0 0 300 160"><path d="${burstPath()}" fill="#fff" stroke="#111" stroke-width="5"/><text x="150" y="${80+fs*.36}" text-anchor="middle" font-family="Anton" font-size="${fs}" fill="#e0102e" stroke="#111" stroke-width="3" paint-order="stroke">${word}</text></svg>`;o.classList.remove('hide');shake();const g0=gen;setTimeout(()=>{o.classList.add('hide');if(g0===gen)cb&&cb()},1050)}
+
+/* ---------------- dialogue + menus ---------------- */
+const dlg=$('#dlg'),nm=$('#nm'),tx=$('#tx'),porEl=$('#por');
+let Q=[],qcb=null,typ=null,cur='',lastW='';
+function say(lines,cb){Q=lines.slice();qcb=cb||null;busy.d=1;next()}
+function next(){
+ clearInterval(typ);typ=null;
+ if(!Q.length){dlg.classList.add('hide');porEl.innerHTML='';stage.classList.remove('dim');lastW='';busy.d=0;const c=qcb;qcb=null;c&&c();return}
+ const l=Q.shift();
+ if(typeof l==='function'){if(l(next)!=='wait')next();return}
+ const[w,t,m,fx]=l,p=PAL[w],tri=S.scene==='trial'||S.scene==='fin';
+ const opening=dlg.classList.contains('hide');dlg.classList.remove('hide');if(opening){dlg.classList.remove('in');void dlg.offsetWidth;dlg.classList.add('in')}$('#cxtag').classList.add('hide');$('#cxnav').classList.add('hide');$('#more').classList.remove('hide');
+ if(nm.textContent!==p.nm||opening){nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}nm.textContent=p.nm;nm.style.background=p.c;nm.classList.toggle('hide',!p.nm);
+ tx.className=w==='nar'?'nar':w==='think'?'think':'';
+ if(w!=='you'&&w!=='nar'&&w!=='think'){if(tri)setTpor(w,m);else{porEl.innerHTML=por(w,m);if(w!==lastW){porEl.classList.remove('pop');void porEl.offsetWidth;porEl.classList.add('pop')}}lastW=w}
+ else if(w==='nar'&&!tri){porEl.innerHTML='';lastW=''}
+ stage.classList.toggle('dim',!tri&&!!porEl.innerHTML);
+ if(fx==='shake')shake();
+ cur=t;let i=0;tx.textContent='';
+ typ=setInterval(()=>{i+=2;tx.textContent=cur.slice(0,i);if(i%6===0)sfx.blip();if(i>=cur.length){clearInterval(typ);typ=null}},22)}
+// menu: a list of options; each option {label, fn, cls}
+function menu(title,opts){const el=$('#choices');el.innerHTML=`<p>${title}</p>`+opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" style="--i:${i}">${o.html||o.label}${/asked/.test(o.cls||'')?'<i class="tick" aria-label="asked"></i>':''}</button>`).join('');el.classList.remove('hide','in');void el.offsetWidth;el.classList.add('in');busy.d=1;sfx.click();
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx.click();el.classList.add('hide');$('#bmove').classList.remove('on');opts[+b.dataset.i].fn()}}
+function advance(){if(!$('#choices').classList.contains('hide'))return;if(S.mode==='cx'){cxStep(1);return}if(typ){clearInterval(typ);typ=null;tx.textContent=cur;return}if(!busy.d)return;sfx.click();next()}
+dlg.addEventListener('click',e=>{if(e.target.closest('#cxnav'))return;advance()});
+dlg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advance()}});
+$('#cxp').onclick=()=>cxStep(-1);$('#cxn').onclick=()=>cxStep(1);
+
+/* ---------------- conversations: intro → "I have some questions" → topic menu → statement ---------------- */
+const CONV={
+ cop:{intro:[['cop','The scene’s yours, Auditor. Anything you need.','n']],again:[['cop','Auditor. Need something?','n']],
+  topics:[
+   {id:'what',q:'What happened here?',a:[['cop','Call came in at 21:15. An emergency VeriCast stream from the 40th floor. Chief Arbiter Victor Vance, dead in his studio.','n'],['cop','That man by the barrier was in there with him, holding a knife. The studio door was locked from the inside.','a']]},
+   {id:'who',q:'Who called it in?',a:[['cop','The broadcast director, Lena. She’s the one with the clipboard, over by the barrier. Pretty shaken up.','n'],['cop','She’s the one who hit the emergency stream button.','n']]},
+   {id:'up',q:'Who’s in charge upstairs?',a:[['cop','Detective Sarah Miller. She’s good. She’s also not going to like you.','h']]}]},
+ cole:{intro:[['cole','...','w'],['cole','Another spectator? Take a good look. Millions already have.','a'],['you','I’m not a spectator. I’m an Independent Justice Auditor.'],['cole','An Auditor. Didn’t think there were any of you left.','n']],again:[['cole','You came back.','n']],
+  stmt:'cole',topics:[
+   {id:'night',q:'What happened tonight?',a:[['cole','Victor Vance invited me up to his studio. Nine o’clock, come alone.','n'],['cole','We argued. It got physical. He shoved me... and then nothing.','a'],['cole','I woke up on the floor and he was dead. I don’t remember anything in between.','w']]},
+   {id:'why',q:'Why were you meeting Victor?',req:()=>S.t.cole?.done.includes('night'),a:[['cole','I used to be FBI. For three years I’ve been building files on VeriCast trials. Seeded chat, bot votes, rigged verdicts.','a'],['cole','Victor called me himself. Said he wanted to negotiate.','n'],['cole','I should’ve known better.','w']]},
+   {id:'did',q:'Did you do it?',req:()=>S.t.cole?.done.includes('why'),noEcho:1,a:[['you','Cole. Did you do it?'],['cole','...','n'],['cole','...No.','w'],['you','Then I’ll help you.'],['cole','!!!','s','shake']]}]},
+ lena:{intro:[['lena','Are you... with the police?','w'],['you','Independent Justice Auditor. You’re the one who called this in?'],['lena','I’m Lena. I direct Victor’s broadcasts. Directed, I guess.','w']],again:[['lena','Did you need something else?','w']],
+  stmt:'lena',topics:[
+   {id:'saw',q:'What did you see?',a:[['lena','I was in the control room next door. It’s soundproof, but there’s a glass wall into the studio.','n'],['lena','Victor and that man were fighting over a folder. Victor shoved him, and they went down behind the desk.','w'],['lena','After that I couldn’t see them anymore. The big chair was in the way.','w']]},
+   {id:'after',q:'What happened after the fight?',a:[['lena','It went quiet. I don’t know for how long. I was frozen.','w'],['lena','Then I unlocked the studio door, and he was kneeling over Victor. Blood on his hands. Holding a knife.','s']]},
+   {id:'stream',q:'Why did you start the stream?',a:[['lena','I screamed, and I hit the Emergency VeriCast button. That’s protocol.','w'],['lena','I didn’t think. I just... wanted someone to see.','w']]}]},
+ miller:{intro:[['miller','Need something, Auditor?','n']],again:[['miller','What now?','h']],
+  topics:[
+   {id:'read',q:'What’s your read on this?',a:[['miller','Locked room, one survivor, his prints on the knife. I’ve closed cases on less.','h'],['miller','But it looks a little too clean. Don’t quote me on that.','w']]},
+   {id:'body',q:'What do we know about the body?',a:[['miller','Single puncture wound to the neck. The coroner’s on the way up; the preliminary report is already in.','n'],['miller','Look at him yourself if you want the details.','n']]},
+   {id:'hint',q:'What haven’t I checked yet?',a:[r=>{const e=S.ev,left=[!('wine' in e)&&'the wine bottle',!('trophy' in e)&&'the trophy',!('desk' in e)&&'the desk corner',!('wound' in e)&&'Victor himself',!('knife' in e)&&'the knife on the floor',!('script' in e)&&'the papers on his desk'].filter(Boolean);
+  Q.unshift(['miller',left.length?'You haven’t looked at '+left.join(', ')+'.':S.f.deduced&&(e.trophy!==1||e.script!==1)?'You told me the knife’s not the weapon. Then take a closer look at what you’ve already collected.':'You’ve seen everything in this room.','n']);}]}]}};
+// "Did you do it?" plays the Clause 404 sequence
+CONV.cole.topics[2].a.push(['nar','You raise your Auditor Badge toward the drone’s lens.'],['you','Independent Justice Auditor, Tier 1. I invoke Clause 404. HOLD this broadcast!'],()=>{S.f.hold=1;sfx.gavel();stamp('CLAUSE 404','HOLD · BROADCAST FROZEN','#ffb020');reScene()},['arb','Clause 404 acknowledged. The broadcast is on hold.','n'],['arb','When your audit is complete, the trial resumes. Live.','a'],['cole','...Thank you. Whoever you are.','h']);
+function convo(id){const C=CONV[id],st=S.t[id]||(S.t[id]={met:0,done:[]}),first=!st.met;st.met=1;
+ say([...(first?C.intro:C.again),['you',first?'I have some questions.':'I have a few more questions.'],r=>{ask(id,r);return 'wait'}],()=>{C.end&&C.end();hudUpd()})}
+function ask(id,r){const C=CONV[id],st=S.t[id],ts=C.topics.filter(t=>!t.req||t.req());
+ menu('What do you want to ask about?',[...ts.map(t=>{const was=st.done.includes(t.id);return{label:t.q,cls:was?'asked':'',fn:()=>{
+   Q=[...(t.noEcho?[]:[['you',t.q]]),...t.a,r3=>{if(!st.done.includes(t.id))st.done.push(t.id);if(C.stmt&&C.topics.every(x=>st.done.includes(x.id))&&!(C.stmt in S.ev)){addEv(C.stmt,r3);return 'wait'}},r2=>{ask(id,r2);return 'wait'}].concat(Q);r()}}}),{label:'That’s all for now.',cls:'end',fn:()=>r()}])}
+CONV.cole.end=()=>{S.f.cole=1;if(S.f.hold&&!S.f.move){S.f.move=1;toast('MOVE unlocked');pulse('#bmove')}};
+CONV.lena.end=()=>checkTrial();
+
+/* ---------------- title & intro ---------------- */
+function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');$('#tload').classList.toggle('hide',!anySave())}
+$('#start').onclick=()=>{sfx.ding();S=S0();go('intro')};
+const SL=[
+ {img:'s1.jpg',pos:'50% 30%',h:'Justice, live.',p:'The courts collapsed under a flood of violent crime. Now every trial is a livestream. Armed VeriCast drones broadcast the scene, millions of viewers vote GUILTY or NOT GUILTY, and the sentence is carried out on air the moment consensus locks.'},
+ {img:'s2.jpg',pos:'50% 25%',h:'Clause 404: the Hold',p:'To stop wrongful executions, licensed Independent Justice Auditors can freeze any live broadcast to investigate the scene and cross-examine witnesses. You’re a Tier 1 rookie with a badge and something to prove.'},
+ {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Vance is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
+function intro(){$('#intro').classList.remove('hide');drawSlide()}
+function drawSlide(){const s=SL[S.slide];const a=$('#iart');a.style.backgroundImage=`url(img/${s.img})`;a.style.backgroundPosition=s.pos;$('#ih').textContent=s.h;$('#ip').textContent=s.p;$('#idots').innerHTML=SL.map((_,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('');$('#inext').textContent=S.slide===SL.length-1?'Start Case 0':'Next'}
+$('#inext').onclick=()=>{sfx.click();if(S.slide<SL.length-1){S.slide++;drawSlide()}else go('ext')};
+$('#iskip').onclick=()=>{sfx.click();go('ext')};
+
+/* ---------------- scenes ---------------- */
+const ring=()=>'';
+const hit=(id,shape,label)=>shape.replace('/>',` data-hs="${id}" fill="transparent" tabindex="0" role="button" aria-label="${label}"/>`);
+function extSVG(){const held=S.f.hold;return `<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/ext.jpg" width="756" height="1344"/>
+ <circle cx="512" cy="376" r="26" fill="${held?'#ffb020':'#ff2e4d'}" opacity=".55" filter="blur(6px)" class="blink"/>
+ <ellipse cx="120" cy="1330" rx="150" ry="30" fill="#000" opacity=".45"/><image href="img/lena_${S.t.lena?.met?0:2}.webp" x="-28" y="742" width="300" height="613"/>
+ ${hit('bldg','<rect x="110" y="20" width="440" height="600"/>','VeriCast HQ')}${hit('doors','<rect x="250" y="630" width="170" height="130"/>','HQ entrance')}${hit('drone','<rect x="380" y="270" width="300" height="210"/>','Broadcast drone')}${hit('cars','<rect x="660" y="690" width="96" height="110"/>','Police cars')}
+ ${hit('lena','<rect x="0" y="742" width="250" height="600"/>','Lena')}${hit('cole','<rect x="360" y="600" width="200" height="660"/>','Cole')}${hit('cop','<rect x="562" y="636" width="170" height="540"/>','Police officer')}</svg>`}
+function ext(){ui(1);stage.innerHTML=extSVG();hudUpd();
+ if(!S.f.extIntro){S.f.extIntro=1;say([['nar','21:22. Outside VeriCast HQ. A drone hums overhead, broadcasting a man in handcuffs to millions.'],['nar','The jury gauge on every screen in the city reads 89% GUILTY. When it locks, the sentence is carried out on air.']])}}
+const reScene=()=>{if(S.scene==='ext')stage.innerHTML=extSVG();else if(S.scene==='studio')stage.innerHTML=studioSVG();else if(S.scene==='body')stage.innerHTML=bodySVG();hudUpd()};
+// before the badge is shown, every NPC except the officer is blocked by him
+const shoo=()=>say([['cop','Hey! This is an active investigation area. Civilians, please leave.','a'],['think','I’m not getting near anyone like this. I should deal with the officer first.']]);
+// officer choice: show evidence (opens Case Files to present) or leave
+const copAsk=r=>{menu('What will you do?',[{label:'Show evidence',fn:()=>{r();openFiles({present:1,prompt:'Show the officer something that proves your authority.',onPick:copPick})}},{label:'Leave for now',cls:'end',fn:()=>r()}]);return 'wait'};
+const HS={ext:{
+ cole(){if(!S.f.badge)return shoo();convo('cole')},
+ lena(){if(!S.f.badge)return shoo();convo('lena')},
+ cop(){const f=S.f;if(f.badge)return convo('cop');
+  if(!f.copMet){f.copMet=1;return say([['you','Excuse me, officer—'],['cop','Hey, step back! Active crime scene. Civilians stay behind the tape.','a'],['think','Looks like I’m not allowed to do anything here yet. I should prove to this officer that I have the authority to be here.'],copAsk])}
+  say([['cop','I said step back. Civilians stay behind the tape.','a'],['think','I need to show him I have the authority to be here.'],copAsk])}}};
+function copPick(id){if(id!=='badge'){sfx.bad();return say([['cop','What am I supposed to do with that? Step back.','a'],['think','That won’t convince him. I need something that proves who I am.']])}
+ objection(()=>say([['cop','An Auditor?! My apologies, I didn’t recognize you.','s'],()=>{S.f.badge=1;hudUpd()},['cop','The scene is yours. Detective Miller is running the studio upstairs.','h'],['cop','If you want to talk to anyone down here, go ahead.','n']],hudUpd),'PRESENT!')}
+
+const CS='<defs><linearGradient id="csf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e12" stop-opacity="0"/><stop offset=".35" stop-color="#140e12"/></linearGradient></defs><image href="img/crime.jpg" width="1512" height="2180"/><rect y="2120" width="1512" height="568" fill="url(#csf)"/>';
+function studioSVG(){const e=S.ev;return `<svg viewBox="0 0 1512 2688" preserveAspectRatio="xMidYMid slice">${CS}
+ ${e.trophy!==1?ring(990,1400,90):''}${!('wine' in e)?ring(1290,1610,70):''}${!('desk' in e)?ring(330,1590,46):''}${!('wound' in e)?ring(660,1300,80):''}${e.knife!==1?ring(160,2090,70):''}${e.script!==1?ring(1460,1330,56):''}
+ ${hit('city','<rect x="1200" y="430" width="312" height="440"/>','Window')}${hit('desk2','<rect x="1080" y="880" width="432" height="250"/>','Second desk')}${hit('cops','<rect x="760" y="680" width="300" height="400"/>','Officers at the cabinet')}${hit('cams','<rect x="20" y="690" width="170" height="150"/>','Broadcast camera')}${hit('cams','<rect x="1030" y="680" width="190" height="130"/>','Broadcast camera')}${hit('chair','<rect x="670" y="960" width="260" height="230"/>','Armchair')}${hit('cup','<circle cx="540" cy="1090" r="45"/>','Coffee cup')}
+ ${hit('miller','<rect x="170" y="560" width="350" height="560"/>','Detective Miller')}${hit('trophy','<rect x="700" y="1170" width="700" height="430"/>','Scales of Justice trophy')}${hit('wine','<rect x="1090" y="1480" width="400" height="250"/>','Wine bottle')}
+ ${hit('body','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}${hit('desk','<circle cx="330" cy="1590" r="70"/>','Desk corner')}${hit('knife','<rect x="30" y="2000" width="260" height="170"/>','Utility knife')}${hit('script','<rect x="1390" y="1250" width="122" height="150"/>','Papers on the desk')}</svg>`}
+function studio(){ui(1);stage.innerHTML=studioSVG();hudUpd();
+ if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Vance’s office-studio, 40th floor. He lies where he fell. Two officers are going through his filing cabinet. The door was locked from the inside.'],['miller','Detective Sarah Miller. So you’re the rookie who froze my broadcast.','h'],['miller','Locked room. One body. One man holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
+const insp=id=>r=>{open3d(id,n=>{if(n)Q=REV[id].concat(Q);r()});return 'wait'};
+HS.studio={
+ trophy(){const e=S.ev;if(e.trophy===1)return say([['miller','Wine and blood on an 8 cm spire. I keep staring at it.','w']]);
+  if('trophy' in e)return say([S.f.deduced?['think','If the knife didn’t do it... I should take a much closer look at this trophy in my Case Files.']:['miller','Still soaked in wine. Expensive mess.','n']]);
+  say([['miller','Victor’s award trophy. The Scales of Justice, with a sharp spire on top. Knocked over in the fight.','n'],['you','And soaked in wine.'],gotEv('trophy')],checkTrial)},
+ wine(){if('wine' in S.ev)return say([['miller','Still a broken bottle, Auditor.','h']]);
+  say([['miller','Expensive red. The bottle probably broke during the fight.','n'],['you','It spilled right over the trophy. Convenient.'],['miller','Or a coincidence. Write it down if it makes you feel thorough.','h'],gotEv('wine')],checkTrial)},
+ desk(){if('desk' in S.ev)return say([['miller','Cole’s blood on the desk corner. So he hit his head. Doesn’t make him innocent.','a']]);
+  say([['miller','A smear on the corner of the desk. Probably Victor’s.','n'],['you','Can you run it?'],['miller','Field kit. Thirty seconds.','n'],['nar','The scanner beeps.'],['miller','...It’s not Victor’s. It’s Cole’s blood.','s'],['you','So Cole hit his head here. Hard enough to bleed. Maybe hard enough to black out.'],gotEv('desk')],checkTrial)},
+ body(){if(S.f.bodyIn)return go('body');S.f.bodyIn=1;say([['miller','Victor Vance. The coroner hasn’t moved him yet.','n'],['miller','Careful. Don’t touch anything you don’t need to.','a']],()=>go('body'))},
+ knife(){if('knife' in S.ev)return say([['miller','Same knife. Still Cole’s prints.','n']]);say([['miller','There’s your murder weapon. Found on the floor by the body, Cole’s prints all over the handle.','h'],gotEv('knife'),['think','There’s a lock stop on the slider. The blade only comes out about 3 cm. Odd choice for a murder weapon.']],checkTrial)},
+ script(){if('script' in S.ev)return say([S.f.deduced&&S.ev.script!==1?['think','Victor’s script. Maybe there’s more to it than the front page...']:['miller','His script again?','n']]);say([['miller','Victor’s script for tonight’s broadcast. Cues, talking points, his big closing line.','n'],gotEv('script')],checkTrial)}};
+function bodySVG(){const e=S.ev;return `<svg viewBox="440 880 600 1067" preserveAspectRatio="xMidYMid slice">${CS}
+ ${!('wound' in e)?ring(690,1305,34):''}${hit('wound','<circle cx="690" cy="1305" r="60"/>','Victor’s neck')}${hit('vic','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}
+ <text x="740" y="1700" text-anchor="middle" font-size="18" fill="#fffc">Close-up · Victor Vance</text></svg><button class="back" data-hs="back">← Back to studio</button>`}
+function bodyScene(){ui(1);stage.innerHTML=bodySVG();hudUpd()}
+HS.body={
+ wound(){if('wound' in S.ev)return say([['miller','8 cm deep, angled upward. I read the note too.','n']]);
+  say([['miller','Coroner’s preliminary: a single puncture wound to the neck. 8 cm deep.','n'],['miller','Angled sharply upward.','n'],['you','Upward? Cole is taller than Victor.'],['miller','Struggles produce strange angles. Don’t overthink it.','a'],gotEv('wound')],checkTrial)},
+ vic(){say([['think','Victor Vance, Chief Arbiter. Expensive suit, loosened tie. Whatever killed him went in at the neck.']])},
+ back(){go('studio')}};
+HS.studio.miller=()=>convo('miller');HS.body.miller=()=>convo('miller');
+// things worth a look that aren't evidence: the player's own thoughts
+const TH={
+ drone:()=>S.f.hold?'The drone’s light has turned amber. The broadcast is frozen... for now.':'A VeriCast broadcast drone. That red lens means millions of people are watching everything that happens here.',
+ bldg:()=>'VeriCast Headquarters. The company that turned justice into a ratings war. Victor Vance’s studio is up on the 40th floor.',
+ doors:()=>S.f.badge?'The lobby is sealed, but with Clause 404 in effect nobody can stop me going up.':'More officers by the doors. Nobody gets in without a good reason.',
+ cars:()=>'Police cruisers, lights still spinning. They got here fast. Faster than they ever do for ordinary people.',
+ city:()=>'Forty floors up. The whole city is out there, and half of it is watching this case.',
+ desk2:()=>'A second desk with a laptop. Locked. Nothing I can use right now.',
+ cops:()=>'Two officers going through Victor’s filing cabinet. I hope they know what they’re looking for.',
+ cams:()=>'Broadcast cameras, all aimed at the desk. Victor’s office doubled as his studio.',
+ chair:()=>'A leather armchair. From the look of it, nobody sat in it tonight.',
+ cup:()=>'Cold coffee, barely touched. Victor was working late.'};
+const REV={
+ trophy:[['miller','Wait. The tip of that spire... it isn’t just wine. There’s clotted blood under it.','s'],['you','And that spire is about 8 cm long.'],['miller','...Same depth as the wound. Huh.','w']],
+ knife:[['you','There’s a lock stop on the slider track. The blade can’t extend past 3 cm.'],['miller','And the wound is 8 cm deep. That doesn’t add up.','s'],['miller','I’m not putting that in my report yet.','a']],
+ script:[['you','There’s something on the back. A medical slip: terminal diagnosis. Weeks to live.'],['you','And a hand-drawn diagram. A spike, a neck, an upward angle.'],['miller','He drew it out. Like a plan.','s']]};
+const DEDF={present:1,noCancel:1,prompt:'Miller says the utility knife is the murder weapon. Present the evidence that proves it couldn’t be.',onPick:dedPick};
+function deduce(){say([['miller','So: an autopsy note, and a knife with Cole’s prints on it. That settles it. He stabbed Victor in the neck with that knife.','h'],['think','Wait. Something about that doesn’t add up, and I think I can prove it.']],()=>openFiles(DEDF))}
+function dedPick(id){if(id!=='wound'){sfx.bad();return say([['miller','And how exactly does that prove anything?','a'],['think','Not that. How deep did the weapon actually go?']],()=>openFiles(DEDF))}
+ objection(()=>say([['you','The autopsy says the wound is 8 centimeters deep.'],['you','This knife’s lock stop only lets the blade out 3 centimeters. It could never reach that deep.'],['miller','...!','s','shake'],['miller','Then the knife isn’t the murder weapon. So what is?','w'],['think','The real weapon has to be somewhere in this room. I need to look at everything again, much more closely.'],()=>{S.f.deduced=1;toast('INSPECT unlocked in Case Files');hudUpd()}],checkTrial))}
+function checkTrial(){hudUpd();if(S.f.siren)return;
+ if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
+ if(studioLeft())return;
+ if(!('lena' in S.ev)){if(S.scene!=='ext'&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena’s still downstairs. Go take her statement.','n']])}return}
+ S.f.siren=1;say([S.scene==='ext'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and we have the witness on record.','w'],['nar','The audit is complete. Clause 404 releases, and the VeriCast siren begins to wail.']],siren)}
+function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen)go('trial')},3000)}
+stage.addEventListener('click',e=>{if(busy.d||busy.m||!['ext','studio','body'].includes(S.scene))return;const h=e.target.closest('[data-hs]');
+ if(!h){if(e.target.closest('svg'))say([['think','Nothing of interest here.']]);return}
+ sfx.click();const id=h.dataset.hs,fn=HS[S.scene]?.[id];if(fn)return fn();if(TH[id])say([['think',TH[id]()]])});
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-hs]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ---------------- action bar: TALK / MOVE / CASE FILES ---------------- */
+const cancel={label:'Never mind.',cls:'end',fn:()=>{busy.d=0}};
+// INSPECT: switch to a magnifying-glass lens. Nothing is revealed; the player looks for themselves
+const lensOff=()=>{stage.classList.remove('lens');$('#binsp').classList.remove('on')};
+$('#binsp').onclick=()=>{if(busy.d||busy.m)return;sfx.click();const on=!stage.classList.contains('lens');stage.classList.toggle('lens',on);$('#binsp').classList.toggle('on',on)};
+stage.addEventListener('click',()=>{if(stage.classList.contains('lens'))setTimeout(lensOff,0)},true);
+const PLACES=[['ext','Outside VeriCast HQ','VeriCast HQ · street level','url(img/ext.jpg) 50% 52%/cover'],['studio','Victor’s studio','40th floor · crime scene','url(img/crime.jpg) 55% 58%/cover']];
+$('#bmove').onclick=()=>{if($('#bmove').classList.contains('on')){sfx.click();$('#choices').classList.add('hide');$('#bmove').classList.remove('on');busy.d=0;return}if(busy.d||busy.m)return;sfx.click();
+ if(!S.f.move){toast(S.f.badge?'Talk to Cole first to unlock MOVE':'Talk to the officer first');return}pulse('#bmove',0);
+ const here=S.scene==='body'?'studio':S.scene;
+ $('#bmove').classList.add('on');lensOff();menu('Where do you want to go?',[...PLACES.map(([id,l,sub,bg])=>{const seen=S.f['v_'+id],me=id===here;return{cls:'loc'+(me?' here':''),html:`<span class="th${seen?'':' noise'}" style="${seen?'background:'+bg:''}">${seen?'':'<b>?</b>'}${me?'<em>YOU ARE HERE</em>':''}</span><span class="ln"><b>${l}</b><small class="mt">${!seen?'I’ve not been here yet.':(id==='ext'?extLeft():studioLeft())?'I don’t think I’ve investigated everything here.':sub}</small></span>`,fn:()=>{busy.d=0;if(me){toast('You are already here');return}travel(id)}}}),cancel])};
+function travel(id){const f=$('#fade');f.classList.add('on');const g0=gen;setTimeout(()=>{if(g0!==gen)return;go(id);f.classList.remove('on');if(id==='studio'&&!S.f.rode){S.f.rode=1}},380)}
+
+/* ---------------- case files ---------------- */
+let FM={},fsel=null;
+let ftab='ev';const FL=$('#flist');
+const filesOpen=()=>!$('#files').classList.contains('hide');
+function openFiles(o){busy.m=1;FM=o||{};ftab='ev';const ks=Object.keys(S.ev);fsel=FM.present?null:ks[ks.length-1];lensOff();$('#files').classList.remove('hide');$('#fp').textContent=FM.prompt||'';$('#fp').classList.toggle('hide',!FM.prompt);$('#fbtn').classList.add('on');$('#tfiles').classList.add('on');const p=$('#fpanel');p.style.animation='none';void p.offsetWidth;p.style.animation='';drawFiles(1)}
+function drawFiles(first){const ev=ftab==='ev',D=ev?EV:PRF,ks=ev?Object.keys(S.ev):Object.keys(PRF).filter(k=>PRF[k].on());
+ if(fsel&&!ks.includes(fsel))fsel=FM.present&&ev?null:ks[0]||null;
+ document.querySelectorAll('#ftabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===ftab);b.setAttribute('aria-selected',b.dataset.t===ftab)});
+ FL.innerHTML=ks.map(k=>`<button class="ev${fsel===k?' sel':''}" data-k="${k}"><span class="t">${ev?evImg(k):prImg(k)}</span>${D[k].n}${ev&&S.ev[k]===1?'<i class="dot" aria-label="updated"></i>':''}</button>`).join('');
+ const e=fsel&&D[fsel];$('#fimg').innerHTML=e?(ev?evImg(fsel):prImg(fsel)):'';
+ $('#fdesc').innerHTML=e?`<b>${e.n}</b>${e.d}${ev&&S.ev[fsel]===1&&e.d2?`<span class="upd">${e.d2}</span>`:''}`:'<b>Choose evidence</b>Swipe through the strip below and pick an item.';
+ const fv=$('#fview');fv.style.animation='none';void fv.offsetWidth;fv.style.animation='';
+ const canI=!!(ev&&e&&e.x3&&S.f.deduced);$('#finsp').classList.toggle('hide',!canI);$('#fpres').classList.toggle('hide',!FM.present);$('#fpres').disabled=!fsel||!ev;$('#fact').classList.toggle('hide',!canI&&!FM.present);$('#fclose').classList.toggle('hide',!!FM.noCancel);
+ const sel=FL.querySelector('.sel');if(sel&&first)FL.scrollLeft=sel.offsetLeft-FL.offsetLeft-FL.clientWidth/2+sel.offsetWidth/2}
+FL.onclick=e=>{if(FL.dataset.drag)return;const b=e.target.closest('.ev');if(!b)return;sfx.click();fsel=b.dataset.k;drawFiles()};
+$('#ftabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.t===ftab)return;sfx.click();ftab=b.dataset.t;fsel=null;const ks=ftab==='ev'?Object.keys(S.ev):Object.keys(PRF).filter(k=>PRF[k].on());if(!FM.present||ftab==='pr')fsel=ks[0]||null;drawFiles(1)};
+// mouse drag-to-scroll (touch scrolls natively)
+let fd=null;FL.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')fd={x:e.clientX,s:FL.scrollLeft,m:0}});
+addEventListener('pointermove',e=>{if(!fd)return;const dx=e.clientX-fd.x;if(Math.abs(dx)>5)fd.m=1;if(fd.m)FL.scrollLeft=fd.s-dx});
+addEventListener('pointerup',()=>{if(fd&&fd.m){FL.dataset.drag=1;setTimeout(()=>delete FL.dataset.drag,0)}fd=null});
+function closeFiles(){$('#files').classList.add('hide');busy.m=0;$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on')}
+$('#fclose').onclick=()=>{sfx.click();closeFiles();FM.onCancel?.()};
+$('#fpres').onclick=()=>{if(!fsel||ftab!=='ev')return;const k=fsel,cb=FM.onPick;closeFiles();cb&&cb(k)};
+$('#finsp').onclick=()=>{const id=fsel,keep=FM;$('#files').classList.add('hide');$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on');open3d(id,n=>{if(n&&S.scene!=='trial')say(REV[id],checkTrial);else openFiles(keep)})};
+const toggleFiles=()=>{if(filesOpen()){if(FM.noCancel)return;sfx.click();closeFiles();FM.onCancel?.();return}if(busy.d||busy.m)return;sfx.click();openFiles({})};
+$('#fbtn').onclick=toggleFiles;
+
+/* ---------------- 3D inspector ---------------- */
+const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+const L3=V.nrm([-.35,.6,.75]);
+function F(pts,col,ctr){const c=[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);let n=V.nrm(V.cr(V.sub(pts[1],pts[0]),V.sub(pts[2],pts[0])));if(V.dot(n,V.sub(c,ctr))<0)n=n.map(x=>-x);return{pts,col,n,c}}
+function box(a,b,col,dec={}){const[x0,y0,z0]=a,[x1,y1,z1]=b,ctr=[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2];
+ const fs={px:[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],nx:[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],py:[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],ny:[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],pz:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],nz:[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]]};
+ const A={pz:[[x0,y1,z1],[x1,y1,z1],[x0,y0,z1]],nz:[[x1,y1,z0],[x0,y1,z0],[x1,y0,z0]],py:[[x0,y1,z0],[x1,y1,z0],[x0,y1,z1]],ny:[[x0,y0,z1],[x1,y0,z1],[x0,y0,z0]],px:[[x1,y1,z1],[x1,y1,z0],[x1,y0,z1]],nx:[[x0,y1,z0],[x0,y1,z1],[x0,y0,z0]]};
+ return Object.entries(fs).map(([k,p])=>{const f=F(p,col,ctr);f.id=k;if(dec[k]){const[o,u,v]=A[k];f.dec={o,u,v,...dec[k]}}return f})}
+function ext2(poly,z0,z1,col){const ctr=[poly.reduce((s,p)=>s+p[0],0)/poly.length,poly.reduce((s,p)=>s+p[1],0)/poly.length,(z0+z1)/2];const out=[F(poly.map(p=>[p[0],p[1],z1]),col,ctr),F(poly.map(p=>[p[0],p[1],z0]),col,ctr)];poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length];out.push(F([[p[0],p[1],z0],[q[0],q[1],z0],[q[0],q[1],z1],[p[0],p[1],z1]],col,ctr))});return out}
+// surface of revolution: profile [[r,y]...] traced from the bottom centre outward, up, and back to the top centre
+function lathe(prof,seg,col,at=[0,0]){const out=[],[cx,cz]=at,T=Math.PI*2;
+ for(let i=0;i<prof.length-1;i++){const[r0,y0]=prof[i],[r1,y1]=prof[i+1],dr=r1-r0,dy=y1-y0,l=Math.hypot(dr,dy)||1,nr=dy/l,ny=-dr/l;
+  for(let j=0;j<seg;j++){const a0=j/seg*T,a1=(j+1)/seg*T,am=(a0+a1)/2,P=(r,y,a)=>[cx+r*Math.cos(a),y,cz+r*Math.sin(a)];
+   let pts=[P(r0,y0,a0),P(r1,y1,a0),P(r1,y1,a1),P(r0,y0,a1)];if(r0<1e-6)pts=[P(0,y0,0),P(r1,y1,a0),P(r1,y1,a1)];else if(r1<1e-6)pts=[P(r0,y0,a0),P(0,y1,0),P(r0,y0,a1)];
+   const c=[0,1,2].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);out.push({pts,c,n:V.nrm([nr*Math.cos(am),ny,nr*Math.sin(am)]),col:typeof col==='function'?col(i,j):col,ring:i,seg:j})}}return out}
+// thin square bar between two points (chains, crossbar, blade score lines)
+function beam(p1,p2,t,col){const d=V.nrm(V.sub(p2,p1));let u=V.cr(d,[0,1,0]);if(Math.hypot(...u)<.1)u=V.cr(d,[1,0,0]);u=V.nrm(u).map(x=>x*t);const v=V.nrm(V.cr(d,u)).map(x=>x*t),m=p1.map((x,i)=>(x+p2[i])/2);
+ const q=(p,a,b)=>p.map((x,i)=>x+a*u[i]+b*v[i]),cs=[[1,1],[-1,1],[-1,-1],[1,-1]];return cs.map((s,k)=>{const e=cs[(k+1)%4];return F([q(p1,...s),q(p2,...s),q(p2,...e),q(p1,...e)],col,m)})}
+const tag=(fs,label,clue)=>fs.map(f=>(f.label=f.label||label,clue&&(f.clue=1),f));
+function mk(faces){const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];faces.forEach(f=>f.pts.forEach(p=>p.forEach((v,i)=>{mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)})));const c=mn.map((v,i)=>(v+mx[i])/2),sh=p=>p.map((v,i)=>v-c[i]);let r=0;
+ faces.forEach(f=>{f.pts=f.pts.map(sh);f.c=sh(f.c);if(f.dec)['o','u','v'].forEach(k=>f.dec[k]=sh(f.dec[k]));f.pts.forEach(p=>r=Math.max(r,Math.hypot(p[0],p[1],p[2])))});return{faces,r}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+/* knife decals (yellow body, black grip band, slider track with a lock stop) */
+const kSide=flip=>(c,w,h)=>{c.fillStyle='#1d1d1f';c.beginPath();c.moveTo(0,h*.62);c.bezierCurveTo(w*.25,h*.5,w*.6,h*.72,w,h*.6);c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ c.fillStyle='rgba(0,0,0,.25)';for(let x=40;x<w*.55;x+=16)c.fillRect(x,h*.78,6,h*.14);
+ c.fillStyle='#1d1d1f';const sx=flip?w*.12:w*.86;c.beginPath();c.moveTo(sx-20,h*.3);c.lineTo(sx+18,h*.3);c.lineTo(sx,h*.12);c.fill();
+ c.strokeStyle='#1d1d1f';c.lineWidth=4;c.beginPath();c.arc(flip?w*.88:w*.1,h*.55,9,0,7);c.stroke()};
+const kTrack=(c,w,h)=>{const on=S.ev.knife===1;c.fillStyle='#9aa1aa';c.fillRect(0,h*.2,w,h*.6);c.fillStyle='#5d636b';for(let x=10;x<w;x+=14){c.beginPath();c.moveTo(x,h*.2);c.lineTo(x+7,h*.38);c.lineTo(x+14,h*.2);c.fill()}
+ c.fillStyle='#2b2e33';c.fillRect(0,h*.42,w,h*.16);c.fillStyle='#fff';c.font='700 13px "Chakra Petch"';for(let i=0;i<=3;i++){c.fillRect(w-120+i*30,h*.62,2,10);c.fillText(i,w-124+i*30,h*.95)}
+ if(on){c.strokeStyle='#7cff9b';c.lineWidth=4;c.strokeRect(w-130,h*.12,124,h*.82);c.fillStyle='#7cff9b';c.font='700 15px "Chakra Petch"';c.fillText('STOP · MAX 3 cm',w-290,h*.15+12)}};
+const plaque=(c,w,h)=>{rr(c,w*.18,h*.28,w*.64,h*.42,6);c.fillStyle='#c9a052';c.fill();c.strokeStyle='#7a5a20';c.lineWidth=3;c.stroke();c.fillStyle='#5a3d10';c.textAlign='center';c.font='700 15px "Chakra Petch"';c.fillText('ARBITER OF THE YEAR',w/2,h*.47);c.font='600 12px "Chakra Petch"';c.fillText('VICTOR VANCE',w/2,h*.62)};
+function scriptFront(c,w,h){c.fillStyle='#f3ead3';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='700 18px "Chakra Petch"';c.fillText('VERICAST PRIME',22,40);c.font='600 13px "Chakra Petch"';c.fillStyle='#8a1a22';c.fillText('LIVE SCRIPT · 21:30 SEGMENT',22,60);c.fillStyle='#2a2a40';c.font='600 24px Caveat';
+ ['Open: “Justice never sleeps.”','Cue Lena: drone cam 3','Expose the FBI “evidence”','Let the chat decide','Close: “Remember me','   as the system.”'].forEach((t,i)=>c.fillText(t,24,110+i*40));c.strokeStyle='#8a1a22';c.lineWidth=2;c.beginPath();c.moveTo(24,354);c.lineTo(290,354);c.stroke();c.fillStyle='#776';c.font='13px "Chakra Petch"';c.fillText('p. 1 / 1 — see back',22,h-22)}
+function scriptBack(c,w,h){const on=S.ev.script===1;c.fillStyle='#f3ead3';c.fillRect(0,0,w,h);c.save();c.translate(20,18);c.rotate(-.03);c.fillStyle='#fff';c.fillRect(0,0,292,176);c.strokeStyle='#bbb';c.strokeRect(0,0,292,176);c.fillStyle='#1d4f7a';c.font='700 13px "Chakra Petch"';c.fillText('HALVERN MEDICAL CENTER · ONCOLOGY',14,24);c.fillStyle='#222';c.font='600 14px "Chakra Petch"';
+ ['Patient: Victor Vance','Diagnosis: Stage IV glioblastoma','Prognosis: 4–6 weeks','Treatment: palliative only'].forEach((t,i)=>c.fillText(t,14,54+i*24));c.save();c.translate(206,140);c.rotate(-.25);c.strokeStyle='#c0101e';c.lineWidth=3;c.strokeRect(-56,-18,112,32);c.fillStyle='#c0101e';c.font='700 20px "Chakra Petch"';c.textAlign='center';c.fillText('TERMINAL',0,5);c.restore();c.fillStyle='#888';c.fillRect(140,-4,14,6);c.restore();
+ c.strokeStyle='#2a2a40';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(20,440);c.lineTo(316,440);c.stroke();c.strokeRect(40,410,44,30);c.beginPath();c.moveTo(84,418);c.lineTo(150,412);c.lineTo(84,432);c.stroke();
+ c.beginPath();c.arc(230,290,24,0,7);c.stroke();c.beginPath();c.moveTo(214,308);c.lineTo(156,410);c.moveTo(236,312);c.lineTo(170,418);c.stroke();c.setLineDash([6,6]);c.beginPath();c.moveTo(150,412);c.lineTo(214,300);c.stroke();c.setLineDash([]);
+ c.beginPath();c.arc(150,412,40,-Math.PI/3,-.08);c.stroke();c.fillStyle='#2a2a40';c.font='600 24px Caveat';c.fillText('angle UP',196,392);c.fillText('8 cm — enough',196,418);c.fillText('wine over it.',30,240);c.fillText('knife in HIS hand.',30,266);c.fillText('Let them watch.',30,476);
+ if(on){c.strokeStyle='#1aa84a';c.lineWidth=4;c.beginPath();c.ellipse(170,280,150,220,0,0,7);c.stroke()}}
+
+const BR='#c9a052',BR2='#a8803c',WINE='#8a1426',CLOT='#3a080b';
+const MESH={
+ trophy:()=>{const S16=16;
+  const spireCol=(i,j)=>i<6?(i===5&&j%3===0?WINE:BR):i===6?(j%4===1?CLOT:WINE):i===7?(j%2?CLOT:'#6a0f1c'):'#4a0a10';
+  const spire=lathe([[0,16.4],[.55,16.4],[.7,16.8],[.5,17.3],[.5,17.9],[.72,18.2],[.52,19.4],[.38,20.5],[.24,21.5],[.11,22.3],[0,22.9]],S16,spireCol);
+  spire.forEach(f=>{if(f.ring>=6){f.clue=1;f.label='Spire tip'}else f.label=f.ring===5?'Spire · splashed with wine':'Brass finial'});
+  const pan=x=>tag(lathe([[0,8.4],[1.5,8.5],[2.4,8.9],[2.75,9.5],[2.35,9.45],[0,9.15]],S16,i=>i>=3?BR2:BR,[x,0]),'Brass pan · nothing unusual');
+  const chains=[-7.2,7.2].flatMap(x=>[90,210,330].flatMap(a=>{const r=a*Math.PI/180;return beam([x,15.5,0],[x+2.5*Math.cos(r),9.5,2.5*Math.sin(r)],.06,'#8a6a2c')}));
+  const bar=[[0,15.9],[3.6,16.2],[6.6,16],[7.4,15.5]];const arm=s=>bar.slice(1).flatMap((p,i)=>beam([s*bar[i][0],bar[i][1],0],[s*p[0],p[1],0],.22,BR));
+  return mk([...tag(box([-5.2,0,-4],[5.2,.8,4],'#5e331c'),'Wooden base'),...tag(box([-4,.8,-3],[4,4.2,3],'#7d4a2a',{pz:{w:320,h:136,draw:plaque}}),'Wooden base · engraved plaque'),
+   ...tag(lathe([[0,4.2],[2.6,4.2],[2.6,4.6],[1.7,5.1],[1,5.9],[.75,7.2],[1.05,8],[.7,8.8],[.6,10.5],[.85,12],[.6,13.4],[.9,14],[.9,14.8],[0,14.8]],14,BR),'Brass column · nothing unusual'),
+   ...tag(box([-.75,14.8,-.65],[.75,16.4,.65],BR2),'Pivot · nothing unusual'),...tag([...arm(1),...arm(-1)],'Crossbar · nothing unusual'),...tag(chains,'Chain · intact'),...pan(-7.2),...pan(7.2),...spire])},
+ knife:()=>{const body=tag(box([-8,-1.3,-.9],[4.5,1.3,.9],'#f2b21b',{pz:{w:500,h:104,draw:kSide(0)},nz:{w:500,h:104,draw:kSide(1)},py:{w:500,h:72,draw:kTrack}}),'Yellow handle · Cole’s prints');
+  body.filter(f=>f.id==='py').forEach(f=>{f.label='Slider track · lock stop at 3 cm'});
+  const blade=tag([...ext2([[4.5,.75],[7.5,.75],[8.6,-.75],[4.5,-.75]],-.06,.06,'#cfd6de'),...[5.6,6.6].flatMap(x=>[.065,-.065].flatMap(z=>beam([x+.4,.75,z],[x,-.75,z],.025,'#8a939d')))],'Blade · only 3 cm exposed');
+  return mk([...body,...tag(box([-9.3,-1.25,-.88],[-8,1.25,.88],'#1d1d1f'),'End cap'),...tag(box([4.5,-1.1,-.75],[5.1,1.1,.75],'#9aa3ad'),'Blade guide'),...blade,
+   ...tag(box([-2.6,1.3,-.5],[-.6,1.95,.5],'#1c1c1c'),'Slider'),...tag(box([3.4,1.3,-.35],[4,1.7,.35],'#c0101e'),'Lock stop · blade max 3 cm'),...tag(box([-7.4,-.4,-1.12],[-1.6,.7,-.9],'#b9bec5'),'Belt clip')])},
+ script:()=>mk(box([-4.2,-6,-.04],[4.2,6,.04],'#efe6cf',{pz:{w:336,h:480,draw:scriptFront},nz:{w:336,h:480,draw:scriptBack}}).map(f=>(f.label=f.id==='nz'?'Back of the page':f.id==='pz'?'Broadcast notes · nothing unusual':'Paper edge',f.id==='nz'&&(f.clue=1),f)))};
+const INIT={knife:[.45,.55],trophy:[.5,.15],script:[.3,.08]};
+const H3={knife:'Drag to rotate, pinch or + to zoom. Tap any part to look closer.',trophy:'Drag to rotate, pinch or + to zoom. Tap the spot that doesn’t look right.',script:'Drag sideways to flip the page, then tap anything important.'};
+const FOUND={knife:'Evidence updated: a lock stop on the slider track halts the blade at 3 cm. The wound is 8 cm deep.',trophy:'Evidence updated: the spire tip is coated in red wine, and under the wine there’s clotted blood.',script:'Evidence updated: terminal diagnosis + a diagram of the spire entering a neck at an upward angle.'};
+let M3=null,drawn=[];const cv=$('#cv'),ctx=cv.getContext('2d'),PT=new Map();let pinch0=1,z0=1,dpr=1,down=null;
+function open3d(id,after){busy.m=1;$('#m3').classList.remove('hide');$('#m3t').textContent=EV[id].n;$('#m3h').textContent=H3[id];const was=S.ev[id]===1;$('#found').textContent=FOUND[id];$('#found').classList.toggle('hide',!was);$('#tapn').classList.add('hide');
+ M3={id,mesh:MESH[id](),yaw:INIT[id][0],pitch:INIT[id][1],zoom:1,auto:!was,after,was,t:performance.now(),marks:[]};resize3();zl();cancelAnimationFrame(M3.raf);loop3()}
+function resize3(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr}
+addEventListener('resize',()=>{if(M3)resize3()});
+const zl=()=>$('#zl').textContent=Math.round(M3.zoom*100)+'%',clampZ=z=>Math.max(.7,Math.min(3.2,z));
+function loop3(){const now=performance.now(),dt=Math.min(.05,(now-M3.t)/1000);M3.t=now;if(M3.auto)M3.yaw+=dt*.45;draw3();M3.raf=requestAnimationFrame(loop3)}
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16);return `rgb(${(n>>16)*k|0},${(n>>8&255)*k|0},${(n&255)*k|0})`};
+function draw3(){const W=cv.width,H=cv.height,{mesh,yaw,pitch,zoom}=M3,c=ctx;if(!W||!H)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const R=p=>{const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];return[x,y*cp-z*sp,y*sp+z*cp]};
+ const D=mesh.r*3.4,Fc=Math.min(W,H)*.4*D/mesh.r*zoom,P=p=>{const q=R(p),k=Fc/(D-q[2]);return[W/2+q[0]*k,H/2-q[1]*k]};
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(W/2,H/2+Math.min(W,H)*.36*zoom,Math.min(W,H)*.3*zoom,Math.min(W,H)*.04*zoom,0,0,7);c.fill();
+ const vis=[];for(const f of mesh.faces){const n=R(f.n),cc=R(f.c);if(V.dot(n,[-cc[0],-cc[1],D-cc[2]])<=0)continue;vis.push({f,n,z:cc[2]})}
+ vis.sort((a,b)=>a.z-b.z);drawn=[];const on=S.ev[M3.id]===1,pulse=(.55+.45*Math.sin(performance.now()/180)).toFixed(2);
+ const path=pp=>{c.beginPath();pp.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+ for(const{f,n}of vis){const pp=f.pts.map(P),sh=.42+.58*Math.max(0,V.dot(n,L3));drawn.push({f,pp,cp:P(f.c)});path(pp);c.fillStyle=shade(f.col,sh);c.fill();
+  if(f.dec){c.save();c.clip();const o=P(f.dec.o),u=P(f.dec.u),v=P(f.dec.v),{w,h}=f.dec;c.setTransform((u[0]-o[0])/w,(u[1]-o[1])/w,(v[0]-o[0])/h,(v[1]-o[1])/h,o[0],o[1]);f.dec.draw(c,w,h);c.restore();path(pp);c.fillStyle=`rgba(0,0,0,${((1-sh)*.5).toFixed(3)})`;c.fill()}
+  c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1;c.stroke();
+  if(f.clue&&on){c.strokeStyle=`rgba(124,255,155,${pulse})`;c.lineWidth=2*dpr;c.stroke()}}
+ M3.marks=M3.marks.filter(m=>performance.now()-m.t<700);for(const m of M3.marks){const k=(performance.now()-m.t)/700;c.strokeStyle=`rgba(255,255,255,${1-k})`;c.lineWidth=2*dpr;c.beginPath();c.arc(m.x,m.y,(10+26*k)*dpr,0,7);c.stroke()}}
+const inPoly=(x,y,pp)=>{let r=false;for(let i=0,j=pp.length-1;i<pp.length;j=i++){const[xi,yi]=pp[i],[xj,yj]=pp[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};
+function tap3(cx,cy){const x=cx*dpr,y=cy*dpr;M3.marks.push({x,y,t:performance.now()});let hit=null;for(let i=drawn.length-1;i>=0;i--)if(inPoly(x,y,drawn[i].pp)){hit=drawn[i].f;break}
+ // small parts (the spire tip, the lock stop) get a forgiving radius
+ if(!hit||!hit.clue){const near=drawn.filter(d=>d.f.clue).find(d=>Math.hypot(d.cp[0]-x,d.cp[1]-y)<22*dpr);if(near)hit=near.f}
+ const note=$('#tapn'),r=cv.getBoundingClientRect(),mr=$('#m3').getBoundingClientRect();
+ if(hit&&hit.clue&&S.ev[M3.id]!==1){revealNow();note.classList.add('hide');return}
+ note.textContent=hit?(hit.clue?hit.label+' · already logged':hit.label):'Nothing there.';note.style.left=(r.left-mr.left+cx)+'px';note.style.top=(r.top-mr.top+cy)+'px';note.classList.remove('hide');note.style.animation='none';void note.offsetWidth;note.style.animation='';sfx.click()}
+function revealNow(){const id=M3.id;S.ev[id]=1;sfx.ding();flash();toast('Case Files updated: '+EV[id].n);$('#found').classList.remove('hide');hudUpd()}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);M3.auto=false;if(PT.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};else down=null;if(PT.size===2){const[a,b]=[...PT.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=M3.zoom}});
+cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const p=PT.get(e.pointerId);if(PT.size===1){M3.yaw+=(e.clientX-p[0])*.012;M3.pitch+=(e.clientY-p[1])*.012;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)down.moved=1}PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size===2){const[a,b]=[...PT.values()];M3.zoom=clampZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0);zl()}});
+cv.addEventListener('pointerup',e=>{PT.delete(e.pointerId);if(down&&!down.moved&&performance.now()-down.t<500){const r=cv.getBoundingClientRect();tap3(e.clientX-r.left,e.clientY-r.top)}down=null});
+cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);down=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();M3.auto=false;M3.zoom=clampZ(M3.zoom*(e.deltaY<0?1.1:.91));zl()},{passive:false});
+$('#zp').onclick=()=>{M3.zoom=clampZ(M3.zoom+.2);M3.auto=false;zl()};$('#zm').onclick=()=>{M3.zoom=clampZ(M3.zoom-.2);zl()};
+addEventListener('keydown',e=>{if(!M3||$('#m3').classList.contains('hide'))return;const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(k){M3.auto=false;M3.yaw+=k[0];M3.pitch+=k[1];e.preventDefault()}});
+function close3d(){if(!M3||$('#m3').classList.contains('hide'))return;sfx.click();cancelAnimationFrame(M3.raf);$('#m3').classList.add('hide');busy.m=0;PT.clear();const n=!M3.was&&S.ev[M3.id]===1,a=M3.after;reScene();a&&a(n)}
+$('#m3done').onclick=close3d;$('#m3x').onclick=close3d;
+
+/* ---------------- trial ---------------- */
+const NAMES=['nightowl_77','justiceNOW','verdict.exe','m0th','pixelJudge','grimstream','lurker_4402','auntie_vote','byte_bailiff','cityrat','nova.k','sirenfan','realtalk_rx','quietcitizen','drone_spotter','kettle99'];
+const CH={g:['GUILTY. look at his hands','why is there even a trial','hold clause = waste of time','ex-FBI thinks he’s above the law','vote GUILTY chat','the drone saw everything','who even is this auditor??','rookie auditor lol','just lock it in','verdict pls','he was holding the knife. done.'],
+ d:['wait the knife is 3cm??','ok that’s actually weird','8cm wound, 3cm blade?? huh','changing my vote tbh','auditor might be onto something','prosecution sweating','hold up hold up','NOT GUILTY climbing','he was knocked OUT?','lena seems honest though'],
+ t:['HE DID IT TO HIMSELF??','the trophy... no way','this is insane','was VeriCast rigged all along','I voted guilty. I feel sick','free Cole','NOT GUILTY','the diagram 😶','clip it CLIP IT','victor played all of us'],
+ x:['??? what was that','auditor fumbling','irrelevant lol','that’s not it chief','GUILTY back up','overruled 💀'],h:['OBJECTION!!!','OBJECT!','oh it’s ON','auditor cooking','LET THEM COOK','👀👀👀']};
+let chatT=null,chatM='g',viewT=null,views=2481033;
+const chat=$('#chat');
+function pushChat(m){const pool=CH[m||chatM],n=NAMES[Math.random()*NAMES.length|0],el=document.createElement('div'),b=document.createElement('b');b.textContent=n+' ';b.style.color=`hsl(${(n.length*47+n.charCodeAt(0)*13)%360} 85% 72%)`;el.append(b,pool[Math.random()*pool.length|0]);chat.append(el);while(chat.children.length>14)chat.firstChild.remove()}
+function startChat(){if(chatT)return;const loop=()=>{pushChat();chatT=setTimeout(loop,700+Math.random()*1100)};loop();viewT=setInterval(()=>{views+=Math.random()*2400|0;$('#views').textContent=views.toLocaleString('en-US')},900)}
+function stopChat(){clearTimeout(chatT);chatT=null;clearInterval(viewT)}
+function chatMood(m){if(m==='h'||m==='x'){for(let i=0;i<4;i++)setTimeout(()=>pushChat(m),i*170)}else chatM=m}
+function gaugeTo(v){const a=S.g,t0=performance.now();S.g=v;$('#gG').style.width=v+'%';const st=n=>{const k=Math.min(1,(n-t0)/1200),x=Math.round(a+(v-a)*k);$('#gGl').textContent=`GUILTY ${x}%`;$('#gNl').textContent=`NOT GUILTY ${100-x}%`;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function gaugeSet(v){S.g=v;const g=$('#gG');g.style.transition='none';g.style.width=v+'%';void g.offsetWidth;g.style.transition='';$('#gGl').textContent=`GUILTY ${v}%`;$('#gNl').textContent=`NOT GUILTY ${100-v}%`}
+let tWho='';
+function holo(m='n'){$('#holo').innerHTML='<b>PRESIDING ARBITER · LIVE</b>'+sprImg('arb',m,.155)}
+function setTpor(w,m){if(!w||w==='you'||w==='nar')return;const t=$('#tpor'),h=$('#holo');
+ if(w==='arb'){holo(m);h.classList.add('speak');t.classList.add('out');$('#tlab').innerHTML=`<span>${LAB.arb}</span>`;tWho='arb';return}
+ h.classList.remove('speak');t.innerHTML=por(w,m);if(tWho!==w){t.classList.add('out');void t.offsetWidth}t.classList.remove('out');tWho=w;$('#tlab').innerHTML=LAB[w]?`<span>${LAB[w]}</span>`:''}
+const TS=[
+ {who:'miller',title:'Detective Miller · the weapon',intro:[['miller','The facts are simple, citizens. Let me walk you through them.','h']],
+  st:['The victim, Victor Vance, was found dead in his locked studio at 21:15.','The defendant was kneeling over the body with blood on his hands.','Cole stabbed Victor in the neck with this utility knife.','His fingerprints are all over the handle. Case closed.'],key:2,ev:['knife'],
+  win:[['you','Look at the slider track on this knife. A lock stop halts the blade at 3 centimeters.'],['you','The autopsy found a wound 8 centimeters deep. This knife cannot have made it!'],['miller','Wh—?!','s','shake'],['arb','The court notes a 5 cm discrepancy between weapon and wound.','w'],['arb','Citizens, you may revise your verdict.','n']],g:62,mood:'d'},
+ {who:'lena',title:'Lena · what I saw',intro:[['arb','The court will hear from the witness. State your name and occupation.','n'],['lena','Lena. I direct Victor’s broadcasts. I saw it all through the control-room glass.','w']],
+  st:['They were fighting over a folder. Victor pushed him hard.','They both went down behind the desk, by the big chair.','When I came in, Cole was standing right over him. He never lost consciousness!','He was awake the whole time. He had every chance to do it.'],key:2,ev:['desk'],
+  win:[['you','There’s blood on the sharp corner of Victor’s desk, and the lab says it’s Cole’s.'],['you','When Victor shoved him, Cole hit his head and blacked out behind that high-backed chair, right where you couldn’t see.'],['lena','I... it did go quiet. For minutes. I just assumed he—','s'],['lena','I’m sorry. I never actually saw him get up.','w'],['arb','The witness amends her testimony. The defendant was unconscious.','w']],g:38,mood:'d'},
+ {who:'miller',title:'Detective Miller · the locked room',intro:[['miller','Fine. The knife is too short, and Cole was knocked out for a while. So what?','a']],
+  st:['Maybe he woke up, used something else, and hid it before Lena came in.','Even if the knife is too short, there is no other weapon in this locked room!','Two men in a locked room. One is dead. Do the math, Auditor.'],key:1,ev:['trophy','script'],
+  mid:[['you','There is another weapon. It’s been in the room the whole time.'],['you','Victor’s own trophy, the Scales of Justice. Its spire is 8 cm long, matching the wound. And under the spilled wine on its tip, there’s clotted blood.'],['miller','So Cole drove him onto the trophy instead!','a'],['arb','Auditor. A weapon is not a culprit. Show the court who used it.','a']],
+  win:[['you','Victor’s own script. Turn it over.'],['you','A terminal diagnosis, weeks to live. And a hand-drawn diagram: the spire, a neck, an upward angle. The same angle as the wound.'],['you','Victor Vance planned his own death. He fell on that trophy, hid the blood under wine, and put a fake knife by Cole’s hand.'],['miller','He staged it... to frame Cole. Live, in front of millions.','s','shake'],['arb','...Order. ORDER.','a']],g:12,mood:'t'}];
+function trialSetup(){$('#trial').classList.remove('hide');gaugeSet(S.g);startChat();holo('n');tWho='';$('#tpor').classList.add('out')}
+function trial(){trialSetup();chatMood(S.tt?'d':'g');
+ if(!S.f.tIntro){S.f.tIntro=1;say([['arb','The audit hold has been released. The VeriCast trial of the defendant, Cole, is now resumed.','h'],['cole','...','w'],['arb','Citizens, your verdict currently stands at 89% GUILTY.','n'],['arb','Prosecution, present your case. Auditor, you may cross-examine. Find a lie, shout OBJECT!, and present the evidence that breaks it.','n'],['miller','With pleasure.','h']],()=>testi(0))}else testi(S.tt)}
+function testi(k){S.tt=k;S.ti=0;S.tstep=0;say(TS[k].intro,()=>{banner('TESTIMONY',TS[k].title);const g0=gen;setTimeout(()=>{if(g0===gen)cx()},900)})}
+function cx(){S.mode='cx';busy.d=0;const T=TS[S.tt],lock=S.tstep>0;if(dlg.classList.contains('hide')){dlg.classList.remove('hide','in');void dlg.offsetWidth;dlg.classList.add('in')}$('#more').classList.add('hide');nm.textContent=PAL[T.who].nm;nm.style.background=PAL[T.who].c;nm.classList.remove('hide');$('#cxtag').classList.remove('hide');$('#cxtag').textContent=lock?'PRESENT A 2ND ITEM':'TESTIMONY';setTpor(T.who,'n');tx.className='cx';tx.textContent='“'+T.st[S.ti]+'”';
+ $('#cxnav').classList.remove('hide');$('#cxp').disabled=$('#cxn').disabled=lock;$('#cxpos').textContent=lock?'Tap OBJECT! and show who planned it':`Statement ${S.ti+1} of ${T.st.length} · tap ▶ to move`;$('#tbar').classList.remove('hide')}
+function cxStep(d){if(S.mode!=='cx'||S.tstep>0||busy.m)return;const n=TS[S.tt].st.length;S.ti=(S.ti+d+n)%n;sfx.click();cx()}
+$('#obj').onclick=()=>{if(S.mode!=='cx'||busy.m)return;sfx.click();const T=TS[S.tt];openFiles({present:1,prompt:S.tstep?'The trophy is the weapon. Now present the evidence that shows who planned this.':`Which evidence contradicts: “${T.st[S.ti]}”`,onPick:trialPick})};
+$('#tfiles').onclick=()=>{if(filesOpen())return toggleFiles();if(S.mode!=='cx'||busy.m)return;sfx.click();openFiles({})};
+function trialPick(id){const T=TS[S.tt];S.mode='';$('#cxnav').classList.add('hide');$('#cxtag').classList.add('hide');$('#tbar').classList.add('hide');busy.d=1;
+ objection(()=>{const ok=S.ti===T.key&&id===T.ev[S.tstep];
+  if(ok&&(id==='trophy'||id==='script')&&S.ev[id]!==1)return say([['arb','The court sees an ordinary object. Unless the Auditor can show more, it proves nothing.','w'],['think','I should inspect it more closely before I present it.']],cx);
+  if(!ok){S.miss++;sfx.bad();gaugeTo(Math.min(95,S.g+3));chatMood('x');return say([['arb',S.tstep?'The court does not see how that proves who used the trophy.':'Objection overruled. That evidence does not contradict this statement.','a'],[T.who,T.who==='lena'?'I... I’m telling the truth!':'Is that really the best the Auditor has?',T.who==='lena'?'w':'h']],cx)}
+  chatMood('h');if(S.tstep<T.ev.length-1){S.tstep++;return say(T.mid,cx)}
+  say(T.win,()=>{busy.d=1;gaugeTo(T.g);chatMood(T.mood);sfx.ding();const g0=gen;setTimeout(()=>{if(g0!==gen)return;if(S.tt<2)testi(S.tt+1);else say([['arb','The jury requires a complete account before the verdict can lock.','w'],['arb','Auditor: deliver your closing argument. Reconstruct the night, minute by minute.','n']],()=>go('close'))},1500)})})}
+
+/* ---------------- closing argument ---------------- */
+const PAN=[
+ {id:'a',t:'21:00',hint:'An arrival. A door locked from inside.',cap:'Cole enters Victor’s locked studio',art:'<rect width="120" height="70" fill="#2a2140"/><rect x="48" y="8" width="34" height="58" fill="#5d6577"/><circle cx="76" cy="38" r="3" fill="#f4d35e"/><path d="M90 30 h14 v14 h-14Z" fill="#f4d35e"/><path d="M93 30 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="#f4d35e" stroke-width="2.5"/><circle cx="28" cy="26" r="7" fill="#c8946f"/><path d="M18 66 L20 36 H36 L38 66Z" fill="#5a4636"/>'},
+ {id:'b',t:'21:11',hint:'A shove. A sharp corner. Darkness.',cap:'Victor shoves Cole; he hits the desk edge and blacks out',art:'<rect width="120" height="70" fill="#2a2140"/><path d="M8 40 H84 L88 46 H12Z" fill="#b8b2a6"/><rect x="12" y="46" width="76" height="24" fill="#6a655c"/><path d="M8 40 l-4 -8 l8 2 l2 -9 l5 8 l7 -5 l-2 9" fill="#f4d35e"/><circle cx="104" cy="24" r="7" fill="#c8946f"/><path d="M96 60 L110 32 L118 36 L106 64Z" fill="#5a4636"/><text x="40" y="22" font-family="Anton" font-size="14" fill="#fff">Z z</text>'},
+ {id:'c',t:'21:12',hint:'Alone, the victim sets the stage.',cap:'Victor falls on the trophy, spills wine, plants the knife',art:'<rect width="120" height="70" fill="#2a2140"/><ellipse cx="54" cy="60" rx="48" ry="8" fill="#6d1422"/><rect x="14" y="42" width="14" height="10" fill="#7d4a2a"/><rect x="28" y="45.5" width="28" height="3" fill="#c9a052"/><path d="M40 47 l-6 -9 M40 47 l-6 9" stroke="#c9a052"/><path d="M56 44 L56 51 L74 47.5Z" fill="#8a1426"/><path d="M84 18 h10 v8 q6 4 6 12 v10 h-22 v-10 q0-8 6-12Z" fill="#7a1020" transform="rotate(30 90 34)"/><rect x="92" y="56" width="18" height="6" rx="2" fill="#f2b21b"/><path d="M110 57 h4 l2 4 h-6Z" fill="#cfd6de"/>'},
+ {id:'d',t:'21:14',hint:'Waking up beside a body.',cap:'Cole wakes, checks for a pulse, picks up the knife',art:'<rect width="120" height="70" fill="#2a2140"/><path d="M10 40 h20 l6 -14 l8 26 l6 -12 h60" fill="none" stroke="#7cff9b" stroke-width="3"/><ellipse cx="54" cy="58" rx="22" ry="9" fill="#c8946f"/><circle cx="48" cy="56" r="3" fill="#8a1a22"/><rect x="72" y="52" width="24" height="8" rx="2" fill="#f2b21b"/><path d="M96 53 h5 l3 6 h-8Z" fill="#cfd6de"/>'},
+ {id:'e',t:'21:15',hint:'The door opens. The stream begins.',cap:'Lena opens the door and goes live',art:'<rect width="120" height="70" fill="#2a2140"/><rect x="10" y="6" width="34" height="60" fill="#ffd99a" opacity=".8"/><circle cx="27" cy="26" r="7" fill="#f1caa8"/><path d="M20 26 Q20 14 27 14 Q34 14 34 26" fill="#b4512b"/><rect x="60" y="22" width="44" height="28" rx="4" fill="#0b0d1c" stroke="#ff2e4d" stroke-width="2"/><circle cx="70" cy="30" r="3" fill="#ff2e4d"/><text x="76" y="33" font-size="8" font-weight="700" fill="#fff">LIVE</text><path d="M104 30 l10 -6 v20 l-10 -6Z" fill="#ff2e4d"/>'}];
+const ORD=['c','e','a','d','b'];let csel=null,drag=null;
+const cardH=id=>{const p=PAN.find(x=>x.id===id);return `<div class="card${csel===id?' sel':''}" data-c="${id}" tabindex="0" role="button" aria-label="${p.cap}"><svg viewBox="0 0 120 70">${p.art}</svg><span>${p.cap}</span></div>`};
+function closing(){$('#close').classList.remove('hide');drawClose()}
+function drawClose(){const used=Object.values(S.place);$('#slots').innerHTML=PAN.map((p,i)=>`<div class="slot"><span class="t">${p.t}</span><div class="drop" data-s="${i}">${S.place[i]?cardH(S.place[i]):p.hint}</div></div>`).join('');$('#tray').innerHTML=ORD.filter(id=>!used.includes(id)).map(cardH).join('');$('#argue').disabled=used.length<5}
+function place(id,s){for(const k in S.place)if(S.place[k]===id)delete S.place[k];S.place[s]=id;sfx.click()}
+function unplace(id){for(const k in S.place)if(S.place[k]===id)delete S.place[k]}
+const dropAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.drop')};
+function tapCard(id){if(Object.values(S.place).includes(id)){unplace(id);csel=null}else csel=csel===id?null:id;sfx.click();drawClose()}
+$('#close').addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||busy.d)return;drag={id:c.dataset.c,x:e.clientX,y:e.clientY,el:c,g:null}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){const g=drag.el.cloneNode(true);g.classList.add('ghost');g.style.width=drag.el.offsetWidth+'px';app.append(g);drag.g=g;drag.el.style.opacity=.3}
+ if(drag.g){const r=app.getBoundingClientRect();drag.g.style.left=(e.clientX-r.left-drag.g.offsetWidth/2)+'px';drag.g.style.top=(e.clientY-r.top-drag.g.offsetHeight/2)+'px';const d=dropAt(e);document.querySelectorAll('.drop').forEach(x=>x.classList.toggle('hot',x===d))}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.g){d.g.remove();const t=dropAt(e);if(t)place(d.id,+t.dataset.s);else unplace(d.id);csel=null;drawClose()}else tapCard(d.id)});
+$('#slots').addEventListener('click',e=>{const d=e.target.closest('.drop');if(!d||e.target.closest('.card')||!csel)return;place(csel,+d.dataset.s);csel=null;drawClose()});
+$('#close').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapCard(c.dataset.c)}});
+$('#argue').onclick=()=>{if(Object.keys(S.place).length<5||busy.d)return;const bad=PAN.map((p,i)=>S.place[i]!==p.id?i:-1).filter(i=>i>=0);
+ if(bad.length){S.miss++;sfx.bad();bad.forEach(i=>delete S.place[i]);drawClose();bad.forEach(i=>document.querySelector(`.drop[data-s="${i}"]`).classList.add('bad'));say([['arb',`${bad.length} ${bad.length>1?'moments do':'moment does'} not hold together. The jury is unconvinced. Revise your argument.`]])}
+ else objection(()=>go('fin'),'THE TRUTH!')};
+
+/* ---------------- finale & end ---------------- */
+function fin(){trialSetup();chatMood('t');
+ say([['you','At 21:00, Cole arrived. At 21:11, Victor shoved him into the desk and knocked him out cold.'],['you','At 21:12, alone, Victor fell onto his own trophy, hid the blood under wine, and planted a 3 cm knife by Cole’s hand.'],['you','At 21:14, Cole woke up, checked for a pulse, and picked up the knife. At 21:15, Lena opened the door, and VeriCast went live.'],['you','Victor Vance wasn’t murdered. He spent his last weeks staging one final rigged trial.'],
+ ()=>{gaugeTo(1);chatMood('h');sfx.gavel();stamp('NOT GUILTY','99% · VERDICT LOCKED','#4ef2ff')},['arb','The jury has locked. 99% NOT GUILTY.','h'],['arb','The defendant is released, effective immediately. This broadcast is concluded.','n'],
+ ()=>{S.f.freed=1;stopChat();$('#trial').classList.add('off');$('#offair').classList.remove('hide')},['nar','The drone’s red light blinks out. The cuffs come off. For the first time tonight, nobody is watching.'],
+ ['cole','Three years ago, Victor presided over my wife’s trial. Seeded chat, bot votes. She was executed in four minutes.','w'],['cole','I’ve spent every day since collecting proof. Tonight he tried to use his own death to bury it, and me with it.','a'],['cole','You stood in front of a drone for a stranger. Most people just vote.','n'],['cole','If you’re going to keep doing this, you’ll need someone who knows how the machine works from the inside.','n'],['cole','Let me teach you. Case 1 starts tomorrow.','h']],()=>go('end'))}
+function endCard(){$('#end').classList.remove('hide');$('#estat').textContent=S.miss?`Missteps along the way: ${S.miss}. The truth held anyway.`:'A flawless audit: not a single misstep.'}
+$('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
+
+/* ---------------- menu: save / load / title ---------------- */
+const SK='vericast-case0-slot-',SLOTS=3,PLACE={ext:'Outside VeriCast HQ',studio:'Victor’s studio',body:'Victor’s studio',trial:'Trial',close:'Closing argument',fin:'Verdict'};
+const rdSlot=i=>{try{return JSON.parse(localStorage.getItem(SK+i)||'null')}catch(e){return null}};
+const anySave=()=>{for(let i=0;i<SLOTS;i++)if(rdSlot(i))return true;return false};
+const slotTxt=d=>d?`<b>${PLACE[d.S.scene]||d.S.scene}${d.S.scene==='trial'?' · testimony '+(d.S.tt+1):''}</b><small>${d.at} · ${Object.keys(d.S.ev).length} items in Case Files</small>`:'<b>Empty slot</b>';
+function sys(view='main'){const p=$('#sysp'),el=$('#sys');el.classList.remove('hide');let h='';
+ if(view==='main')h=`<h2>Menu</h2><button class="btn" data-a="save">Save game</button><button class="btn" data-a="load">Load game</button><button class="btn" data-a="snd">Sound: ${muted?'off':'on'}</button><button class="btn" data-a="title">Return to title</button><button class="btn pri" data-a="x">Close</button>`;
+ if(view==='save'||view==='load'){h=`<h2>${view==='save'?'Save':'Load'} game</h2><p>${view==='save'?'Pick a slot. Saving restarts the current scene’s conversation when you load it.':'Pick a save to continue from.'}</p>`;
+  for(let i=0;i<SLOTS;i++){const d=rdSlot(i);h+=`<button class="btn slotb" data-a="${view}${i}"${view==='load'&&!d?' disabled':''}>${slotTxt(d)}</button>`}h+=`<button class="btn" data-a="${S.scene==='title'?'x':'main'}">Back</button>`}
+ if(view==='title')h=`<h2>Return to title?</h2><p>Anything you haven’t saved will be lost.</p><button class="btn pri" data-a="gotitle">Yes, return to title</button><button class="btn" data-a="main">Cancel</button>`;
+ p.innerHTML=h}
+$('#sysp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sfx.click();const a=b.dataset.a;
+ if(a==='x'){$('#sys').classList.add('hide');return}if(['main','save','load','title'].includes(a))return sys(a);
+ if(a==='snd'){muted=!muted;return sys('main')}
+ if(a==='gotitle'){$('#sys').classList.add('hide');resetUI();S=S0();go('title');return}
+ const m=a.match(/^(save|load)(\d)$/);if(!m)return;const i=+m[2];
+ if(m[1]==='save'){const now=new Date();try{localStorage.setItem(SK+i,JSON.stringify({S,at:now.toLocaleDateString()+' '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));toast('Saved to slot '+(i+1))}catch(err){toast('Saving isn’t available in this browser')}sys('save');return}
+ const d=rdSlot(i);if(!d)return;$('#sys').classList.add('hide');resetUI();S=Object.assign(S0(),JSON.parse(JSON.stringify(d.S)));if(S.scene==='trial'||S.scene==='fin')S.f.tIntro=1;go(S.scene);toast('Loaded slot '+(i+1))};
+$('#menuB').onclick=()=>{if(busy.m)return;sfx.click();sys('main')};
+$('#tload').onclick=()=>{sfx.click();sys('load')};
+function resetUI(){gen++;$('#bmove').classList.remove('on');$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on');stage.classList.remove('dim');Q=[];qcb=null;clearInterval(typ);typ=null;busy.d=0;busy.m=0;if(M3)cancelAnimationFrame(M3.raf);PT.clear();drag=null;document.querySelectorAll('.ghost').forEach(g=>g.remove());['#files','#m3','#choices','#siren','#objx','#stamp','#banner'].forEach(x=>$(x).classList.add('hide'));$('#fade').classList.remove('on');stopChat();tWho=''}
+
+/* ---------------- scene router ---------------- */
+function ui(on){$('#hud').classList.toggle('hide',!on);$('#abar').classList.toggle('hide',!on)}
+const SC={title:titleScreen,intro,ext,studio,body:bodyScene,trial,close:closing,fin,end:endCard};
+function go(sc){S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
+ stage.innerHTML='';porEl.innerHTML='';$('#tpor').innerHTML='';if(sc==='ext'||sc==='studio'||sc==='body')S.f['v_'+(sc==='body'?'studio':sc)]=1;lensOff();$('#tlab').innerHTML='';pulse('#fbtn',0);dlg.classList.add('hide');ui(0);(SC[sc]||titleScreen)();}
+function start(d){try{if(d&&d.scene&&SC[d.scene]){S=Object.assign(S0(),JSON.parse(JSON.stringify(d)));if(S.scene==='trial'||S.scene==='fin')S.f.tIntro=1}}catch(e){S=S0()}go(S.scene)}
+try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
+const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
