@@ -46,6 +46,21 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   .logo{font-family:Anton,sans-serif;font-size:19cqw;line-height:.95;color:var(--red);text-shadow:0 0 4cqw #ff2e4d99}
   .sub{font-size:7cqw;font-weight:700;margin-top:1cqw}
   .tw{width:100%;padding:0 7cqw}
+  #tlights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+  #tlights .bcn{animation:bcn 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes bcn{0%,100%{opacity:.08;transform:scale(.6)}45%,55%{opacity:1;transform:scale(1.25)}}
+  #tlights .flk{animation:flk 3.1s steps(1) infinite}
+  @keyframes flk{0%{opacity:.55}12%{opacity:.85}20%{opacity:.4}34%{opacity:.9}46%{opacity:.6}60%{opacity:1}68%{opacity:.45}80%{opacity:.8}92%{opacity:.55}}
+  .logo{position:relative;display:inline-block}
+  .logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none}
+  .logo::before{color:#4ef2ff;text-shadow:none}.logo::after{color:#fff;text-shadow:none}
+  .logo.g{animation:lg .45s steps(1)}
+  .logo.g::before{animation:lg1 .45s steps(1)}.logo.g::after{animation:lg2 .45s steps(1)}
+  @keyframes lg{0%{transform:translate(-1.4cqw,0) skewX(-10deg)}20%{transform:translate(1.2cqw,.4cqw)}40%{transform:none;filter:hue-rotate(60deg) brightness(1.4)}60%{transform:translate(.8cqw,-.3cqw)}80%{transform:translate(-.5cqw,0)}100%{transform:none}}
+  @keyframes lg1{0%{opacity:.85;transform:translate(-2cqw,0);clip-path:inset(8% 0 58% 0)}25%{opacity:.85;transform:translate(1.8cqw,0);clip-path:inset(62% 0 8% 0)}50%{opacity:.7;transform:translate(-1cqw,0);clip-path:inset(38% 0 36% 0)}75%{opacity:.8;transform:translate(2.4cqw,0);clip-path:inset(18% 0 70% 0)}100%{opacity:0}}
+  @keyframes lg2{0%{opacity:.6;transform:translate(1.6cqw,0);clip-path:inset(48% 0 30% 0)}30%{opacity:.7;transform:translate(-2.2cqw,0);clip-path:inset(12% 0 72% 0)}60%{opacity:.5;transform:translate(1cqw,0);clip-path:inset(70% 0 4% 0)}100%{opacity:0}}
+  .pfx{animation:pfx .45s steps(1)}
+  @keyframes pfx{0%,34%,68%{filter:brightness(2.1);box-shadow:0 0 0 .8cqw #fff9,0 0 6cqw #ffffffaa}17%,51%,85%{filter:brightness(.75);box-shadow:none}100%{filter:none}}
   #tpress{margin:9cqw 0 4cqw;font-weight:700;font-size:4.2cqw;animation:blink 1.4s ease-in-out infinite}
   #tmenu{display:grid;gap:3cqw;margin:8cqw auto 0;width:62cqw;animation:fpIn .4s ease-out}
   #tmenu .btn{min-height:13cqw;font-size:4.6cqw}
@@ -56,6 +71,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   .case .th{width:100%;height:auto;aspect-ratio:1}
   .case b{font-size:3.8cqw;color:#f3e6c6}.case small{opacity:.7}
   .case.lock{opacity:.85;cursor:default}
+  .case.bad{animation:bad .5s}
   .case:not(.lock):hover,.case:not(.lock):focus-visible{border-color:var(--yel)}
   #intro{z-index:12;background:#070816;display:flex;flex-direction:column}
   #iart{height:60%;background:#000 center/cover;position:relative}
@@ -66,7 +82,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   #inav{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:4cqw 6cqw 6cqw}
   #idots{display:flex;gap:1.6cqw}#idots i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ffffff30}#idots i.on{background:var(--red)}
   </style>
-  <div id="title" class="lay hide"><div class="tw"><div class="logo">VERICAST</div><div class="sub">Audit of Truth</div>
+  <div id="title" class="lay hide"><svg id="tlights" viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="rg"><stop offset="0" stop-color="#fff2f0"/><stop offset=".18" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#ff1a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient></defs>
+    <circle class="bcn" cx="529" cy="122" r="26" fill="url(#rg)"/><circle class="bcn" cx="299" cy="190" r="24" fill="url(#rg)" style="animation-delay:-1.1s"/>
+    <circle class="flk" cx="687" cy="876" r="22" fill="url(#rg)"/><circle class="flk" cx="589" cy="1013" r="20" fill="url(#rg)" style="animation-delay:-.7s"/><circle class="flk" cx="579" cy="977" r="16" fill="url(#rg)" style="animation-delay:-1.9s"/><circle class="flk" cx="545" cy="1101" r="22" fill="url(#rg)" style="animation-delay:-2.6s"/></svg>
+    <div class="tw"><div class="logo" data-t="VERICAST">VERICAST</div><div class="sub">Audit of Truth</div>
     <div id="tpress">PRESS ANY KEY TO CONTINUE</div>
     <div id="tmenu" class="hide"><button id="start" class="btn pri">New Game</button><button id="tload" class="btn">Load Game</button></div>
     <div id="tcases" class="hide"><h3>Select a case</h3><div id="clist"></div><button id="cback" class="btn">Back</button></div></div></div>
@@ -420,7 +439,7 @@ function music(k,vol=.6){if(musK===k&&mus)return;stopMusic(0);musK=k;mus=new Aud
 function stopMusic(fade=600){const a=mus;musK='';mus=null;if(!a)return;if(!fade){a.pause();return}const v0=a.volume,t0=performance.now(),st=()=>{const k=(performance.now()-t0)/fade;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(st)};st()}
 const sfx={blip:()=>tone(820,.03,'square',.018),click:()=>tone(660,.04,'triangle',.05),ding:()=>{tone(988,.12,'triangle',.08);tone(1319,.25,'triangle',.08,0,.1)},
  obj:()=>{tone(180,.4,'sawtooth',.1,90);tone(360,.35,'square',.05,0,.03);tone(540,.3,'square',.04,0,.06)},bad:()=>tone(150,.4,'sawtooth',.08,80),
- pop:()=>{tone(200,.16,'sine',.22,55);tone(90,.12,'square',.06,40,.02)},surprise:()=>{tone(1100,.09,'square',.06,1500);tone(320,.22,'sawtooth',.07,160,.05)},siren:()=>{for(let i=0;i<5;i++)tone(560,.45,'sawtooth',.05,980,i*.5)},gavel:()=>{tone(110,.2,'square',.12,60);tone(110,.2,'square',.12,60,.28)}};
+ select:()=>{tone(740,.07,'square',.05);tone(1108,.12,'square',.05,0,.07);tone(1480,.16,'triangle',.05,0,.14)},pop:()=>{tone(200,.16,'sine',.22,55);tone(90,.12,'square',.06,40,.02)},surprise:()=>{tone(1100,.09,'square',.06,1500);tone(320,.22,'sawtooth',.07,160,.05)},siren:()=>{for(let i=0;i<5;i++)tone(560,.45,'sawtooth',.05,980,i*.5)},gavel:()=>{tone(110,.2,'square',.12,60);tone(110,.2,'square',.12,60,.28)}};
 
 
 /* ---------------- characters & sprites ---------------- */
@@ -569,24 +588,27 @@ CONV.cole.end=()=>{S.f.cole=1;if(S.f.hold&&!S.f.move){S.f.move=1;toast('MOVE unl
 CONV.lena.end=()=>checkTrial();
 
 /* ---------------- title & intro ---------------- */
-let tState='press';
-function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');tView('press')}
+let tState='press',glT=null;
+function glitchLoop(){clearTimeout(glT);glT=setTimeout(()=>{if(S.scene==='title'){document.querySelectorAll('#title .logo').forEach(l=>{l.classList.remove('g');void l.offsetWidth;l.classList.add('g')});if(Math.random()<.5)setTimeout(()=>document.querySelectorAll('#title .logo').forEach(l=>{l.classList.remove('g');void l.offsetWidth;l.classList.add('g')}),520)}glitchLoop()},1800+Math.random()*3800)}
+// button feedback: blink + sound, then continue
+let pfxBusy=0;function pressFx(btn,cb){if(pfxBusy)return;pfxBusy=1;sfx.select();btn.classList.remove('pfx');void btn.offsetWidth;btn.classList.add('pfx');setTimeout(()=>{btn.classList.remove('pfx');pfxBusy=0;cb()},460)}
+function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');tView('press');glitchLoop()}
 function tView(v){tState=v;document.querySelectorAll('#title .logo,#title .sub').forEach(e=>e.classList.toggle('hide',v==='cases'));$('#tpress').classList.toggle('hide',v!=='press');$('#tmenu').classList.toggle('hide',v!=='menu');$('#tcases').classList.toggle('hide',v!=='cases');$('#tload').disabled=!anySave();
  if(v==='cases')$('#clist').innerHTML=[['Case 0','The Studio','url(img/crime.jpg) 55% 58%/cover',1],['Case 1','Locked'],['Case 2','Locked'],['Case 3','Locked']].map(([n,t,bg,on])=>`<button class="case${on?'':' lock'}" data-c="${on?'0':''}"><span class="th${on?'':' noise'}" style="${on?'background:'+bg:''}">${on?'':'<b>?</b>'}</span><b>${n}</b><small>${t}</small></button>`).join('')}
 function titlePress(){if(S.scene!=='title'||tState!=='press'||!$('#sys').classList.contains('hide'))return;sfx.ding();music('title');tView('menu')}
 $('#title').addEventListener('click',e=>{if(tState==='press')titlePress()});
 addEventListener('keydown',e=>{if(tState==='press')titlePress()});
-$('#cback').onclick=()=>{sfx.click();tView('menu')};
-$('#clist').onclick=e=>{const b=e.target.closest('.case');if(!b)return;if(b.classList.contains('lock')){sfx.bad();toast('This case is still locked');return}sfx.ding();S=S0();go('intro')};
-$('#start').onclick=()=>{sfx.click();tView('cases')};
+$('#cback').onclick=e=>pressFx(e.currentTarget,()=>tView('menu'));
+$('#clist').onclick=e=>{const b=e.target.closest('.case');if(!b)return;if(b.classList.contains('lock')){sfx.bad();b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');toast('This case is still locked');return}pressFx(b,()=>{S=S0();go('intro')})};
+$('#start').onclick=e=>pressFx(e.currentTarget,()=>tView('cases'));
 const SL=[
  {img:'s1.jpg',pos:'50% 30%',h:'Justice, live.',p:'The courts collapsed under a flood of violent crime. Now every trial is a livestream. Armed VeriCast drones broadcast the scene, millions of viewers vote GUILTY or NOT GUILTY, and the sentence is carried out on air the moment consensus locks.'},
  {img:'s2.jpg',pos:'50% 25%',h:'Clause 404: the Hold',p:'To stop wrongful executions, licensed Independent Justice Auditors can freeze any live broadcast to investigate the scene and cross-examine witnesses. You’re a Tier 1 rookie with a badge and something to prove.'},
  {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Rhee is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
 function intro(){$('#intro').classList.remove('hide');drawSlide()}
 function drawSlide(){const s=SL[S.slide];const a=$('#iart');a.style.backgroundImage=`url(img/${s.img})`;a.style.backgroundPosition=s.pos;$('#ih').textContent=s.h;$('#ip').textContent=s.p;$('#idots').innerHTML=SL.map((_,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('');$('#inext').textContent=S.slide===SL.length-1?'Start Case 0':'Next'}
-$('#inext').onclick=()=>{sfx.click();if(S.slide<SL.length-1){S.slide++;drawSlide()}else go('ext')};
-$('#iskip').onclick=()=>{sfx.click();go('ext')};
+$('#inext').onclick=e=>pressFx(e.currentTarget,()=>{if(S.slide<SL.length-1){S.slide++;drawSlide()}else go('ext')});
+$('#iskip').onclick=e=>pressFx(e.currentTarget,()=>go('ext'));
 
 /* ---------------- scenes ---------------- */
 const ring=()=>'';
@@ -964,7 +986,7 @@ $('#sysp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
  if(m[1]==='save'){const now=new Date();try{localStorage.setItem(SK+i,JSON.stringify({S,at:now.toLocaleDateString()+' '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));toast('Saved to slot '+(i+1))}catch(err){toast('Saving isn’t available in this browser')}sys('save');return}
  const d=rdSlot(i);if(!d)return;$('#sys').classList.add('hide');resetUI();S=Object.assign(S0(),JSON.parse(JSON.stringify(d.S)));go(S.scene);toast('Loaded slot '+(i+1))};
 $('#menuB').onclick=()=>{if(busy.m)return;sfx.click();sys('main')};
-$('#tload').onclick=()=>{sfx.click();sys('load')};
+$('#tload').onclick=e=>{if(e.currentTarget.disabled)return;pressFx(e.currentTarget,()=>sys('load'))};
 function resetUI(){gen++;stopMusic(0);$('#bmove').classList.remove('on');$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on');stage.classList.remove('dim');Q=[];qcb=null;clearInterval(typ);typ=null;busy.d=0;busy.m=0;if(M3)cancelAnimationFrame(M3.raf);PT.clear();drag=null;document.querySelectorAll('.ghost').forEach(g=>g.remove());['#files','#m3','#choices','#siren','#objx','#stamp','#banner'].forEach(x=>$(x).classList.add('hide'));$('#fade').classList.remove('on');stopChat();tWho=''}
 
 /* ---------------- scene router ---------------- */
