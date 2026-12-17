@@ -89,12 +89,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
     <div id="tpress">PRESS ANY KEY TO CONTINUE</div>
     <div id="tmenu" class="hide"><button id="start" class="btn pri">New Game</button><button id="tload" class="btn">Load Game</button></div>
     <div id="tcases" class="hide"><h3>Select a case</h3><div id="clist"></div><button id="cback" class="btn">Back</button></div></div></div>
-  <div id="intro" class="lay hide">
-    <div id="iart"></div>
-    <div id="itext"><h1 id="ih"></h1><p id="ip"></p></div>
-    <div id="inav"><button id="iskip" class="btn">Skip</button><div id="idots"></div><button id="inext" class="btn pri">Next</button></div>
-  </div>
-
+  
   <!-- Trial -->
   <style>
   #trial{z-index:2;background:#060a14;overflow:hidden}
@@ -205,7 +200,6 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   .probg::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 40%,#05060ccc 85%)}
   @keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
   @keyframes pfade{from{opacity:0}}
-  .proskip{left:auto;right:3cqw;top:3cqw;z-index:2}
   #tx.mono{color:#f4f1ff;line-height:1.45}
   #sys{z-index:45;background:#05060cee;display:grid;place-items:center;padding:6cqw}
   #sysp{width:100%;background:#0d1426;border:.5cqw solid #d9b46a90;border-radius:3cqw;padding:5cqw;display:grid;gap:2.5cqw}
@@ -611,9 +605,9 @@ function glitchLoop(){clearTimeout(glT);glT=setTimeout(()=>{if(S.scene==='title'
 let pfxBusy=0;function pressFx(btn,cb){if(pfxBusy)return;pfxBusy=1;sfx.select();btn.classList.remove('pfx');void btn.offsetWidth;btn.classList.add('pfx');setTimeout(()=>{btn.classList.remove('pfx');pfxBusy=0;cb()},460)}
 /* prologue: the protagonist's monologue */
 const PRO={s1:['img/s1.jpg','50% 35%'],city:['img/title.jpg','50% 40%'],me:['img/s2.jpg','50% 22%']};
-function proBg(k){const d=document.createElement('div');d.className='probg';d.style.backgroundImage=`url(${PRO[k][0]})`;d.style.backgroundPosition=PRO[k][1];stage.prepend(d);
- [...stage.querySelectorAll('.probg')].slice(1).forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),900)});stage.insertBefore(d,stage.querySelector('.proskip'))}
-function prologue(){stage.innerHTML='<button class="back proskip">Skip ▸</button>';stage.querySelector('.proskip').onclick=e=>{e.stopPropagation();sfx.click();Q=[];qcb=null;clearInterval(typ);busy.d=0;go('ext')};proBg('s1');
+function proBg(k){const d=document.createElement('div');d.className='probg';d.style.backgroundImage=`url(${PRO[k][0]})`;d.style.backgroundPosition=PRO[k][1];stage.append(d);
+ [...stage.querySelectorAll('.probg')].slice(1).forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),900)})}
+function prologue(){stage.innerHTML='';proBg('s1');
  say([['mono','2136.'],['mono','The courts didn’t collapse in a day. They drowned. Decades of backlog, a flood of violent crime, and a public that stopped believing anyone was ever punished.'],
   ['mono','So the city made justice faster. Louder. Live.'],['mono','VeriCast. Every major crime is streamed as it’s judged. Armed drones broadcast the scene, and millions of citizens vote GUILTY or NOT GUILTY in real time.'],
   ['mono','When the jury gauge locks, the verdict is final. The sentence is carried out on air. No appeals. No delays.'],['mono','They call it the most transparent justice system in history. Ratings have never been higher.'],
@@ -622,7 +616,7 @@ function prologue(){stage.innerHTML='<button class="back proskip">Skip ▸</butt
   ['mono','One badge, standing between a mob and a mistake.'],r=>{proBg('me')},
   ['mono','That’s me. Tier 1 Auditor. Certified three weeks ago. Cases handled: zero.'],['mono','The chat hates us. The police tolerate us. VeriCast’s executives would rather we didn’t exist at all.'],
   ['mono','But somebody has to ask the questions nobody wants to wait for.'],r=>{proBg('city')},
-  ['mono','Tonight was supposed to be quiet. Just a walk home past VeriCast HQ.'],r=>{stopMusic(1500);sfx.siren()},['mono','...Sirens?'],
+  ['mono','Tonight was supposed to be quiet. Just a walk home past VeriCast HQ.'],r=>{sfx.siren()},['mono','...Sirens?'],
   ['mono','Police cruisers tear past me, three, four of them. Above them, VeriCast drones, red lights on, all converging on the same spot.'],
   ['mono','That many drones only means one thing. Someone is about to go on trial. Live.'],['mono','I should take a look.']],()=>go('ext'))}
 function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');tView('press');glitchLoop()}
@@ -638,10 +632,7 @@ const SL=[
  {img:'s1.jpg',pos:'50% 30%',h:'Justice, live.',p:'The courts collapsed under a flood of violent crime. Now every trial is a livestream. Armed VeriCast drones broadcast the scene, millions of viewers vote GUILTY or NOT GUILTY, and the sentence is carried out on air the moment consensus locks.'},
  {img:'s2.jpg',pos:'50% 25%',h:'Clause 404: the Hold',p:'To stop wrongful executions, licensed Independent Justice Auditors can freeze any live broadcast to investigate the scene and cross-examine witnesses. You’re a Tier 1 rookie with a badge and something to prove.'},
  {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Rhee is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
-function intro(){$('#intro').classList.remove('hide');drawSlide()}
-function drawSlide(){const s=SL[S.slide];const a=$('#iart');a.style.backgroundImage=`url(img/${s.img})`;a.style.backgroundPosition=s.pos;$('#ih').textContent=s.h;$('#ip').textContent=s.p;$('#idots').innerHTML=SL.map((_,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('');$('#inext').textContent=S.slide===SL.length-1?'Start Case 0':'Next'}
-$('#inext').onclick=e=>pressFx(e.currentTarget,()=>{if(S.slide<SL.length-1){S.slide++;drawSlide()}else go('ext')});
-$('#iskip').onclick=e=>pressFx(e.currentTarget,()=>go('ext'));
+function intro(){go('pro')}
 
 /* ---------------- scenes ---------------- */
 const ring=()=>'';
@@ -1043,7 +1034,7 @@ function resetUI(){gen++;stopMusic(0);$('#bmove').classList.remove('on');$('#fbt
 function ui(on){$('#hud').classList.toggle('hide',!on);$('#abar').classList.toggle('hide',!on)}
 const SC={title:titleScreen,pro:prologue,intro,ext,roof,studio,body:bodyScene,trial,close:closing,fin,end:endCard};
 const areaMusic=sc=>sc==='ext'&&!S.f.hold?'auditor':sc==='ext'&&!S.f.moved?'savior':'inv';
-function go(sc){if(['ext','studio','body','roof'].includes(sc))music(areaMusic(sc));else if(sc!=='title'&&sc!=='intro'&&sc!=='pro'&&sc!=='fin')stopMusic(sc==='trial'?0:900);if(sc==='title')stopMusic(0);S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices','#gover','#tear','#shock'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
+function go(sc){if(sc==='pro')music('auditor');else if(['ext','studio','body','roof'].includes(sc))music(areaMusic(sc));else if(sc!=='title'&&sc!=='intro'&&sc!=='pro'&&sc!=='fin')stopMusic(sc==='trial'?0:900);if(sc==='title')stopMusic(0);S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#trial','#close','#end','#tbar','#cxnav','#offair','#choices','#gover','#tear','#shock'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
  stage.innerHTML='';porEl.innerHTML='';$('#tpor').innerHTML='';if(['ext','studio','body','roof'].includes(sc))S.f['v_'+(sc==='body'?'studio':sc)]=1;lensOff();$('#tlab').innerHTML='';pulse('#fbtn',0);dlg.classList.add('hide');ui(0);(SC[sc]||titleScreen)();}
 function start(d){try{if(d&&d.scene&&SC[d.scene]){S=Object.assign(S0(),JSON.parse(JSON.stringify(d)));fixPr()}}catch(e){S=S0()}go(S.scene)}
 try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
