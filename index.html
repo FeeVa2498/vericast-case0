@@ -47,9 +47,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   .sub{font-size:7cqw;font-weight:700;margin-top:1cqw}
   .tw{width:100%;padding:0 7cqw}
   #tlights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
-  #tlights .bcn{animation:bcn 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #tlights .bcn,#stage .bcn{animation:bcn 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes bcn{0%,100%{opacity:.08;transform:scale(.6)}45%,55%{opacity:1;transform:scale(1.25)}}
-  #tlights .flk{animation:flk 3.1s steps(1) infinite}
+  #tlights .flk,#stage .flk{animation:flk 3.1s steps(1) infinite}
   @keyframes flk{0%{opacity:.55}12%{opacity:.85}20%{opacity:.4}34%{opacity:.9}46%{opacity:.6}60%{opacity:1}68%{opacity:.45}80%{opacity:.8}92%{opacity:.55}}
   .logo{position:relative;display:inline-block}
   .logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none}
@@ -466,6 +466,8 @@ const SPR={
 const sprKey=w=>w==='cole'&&S.f.freed?'colef':w;
 function sprImg(w,m,k){const key=sprKey(w),s=SPR[key];if(!s)return '';const i=s.m[m]??0;return `<img src="img/${key}_${i}.webp" style="height:${(s.h[i]*(k||s.k)).toFixed(1)}cqw" alt=""${w==='arb'&&!k?' class="holo"':''}>`}
 Object.keys(SPR).forEach(k=>SPR[k].h.forEach((_,i)=>{new Image().src=`img/${k}_${i}.webp`}));
+// important characters stay "???" until they introduce themselves; minor ones go by their job title
+const nameOf=w=>['cole','miller','lena'].includes(w)&&!S.pr?.[w]?'???':PAL[w].nm;
 function face(m){const E={
  n:'<ellipse cx="84" cy="94" rx="4" ry="5"/><ellipse cx="116" cy="94" rx="4" ry="5"/><path d="M74 82 L92 81 M108 81 L126 82"/><path d="M90 124 Q100 127 110 124" fill="none"/>',
  s:'<circle cx="84" cy="94" r="6.5" fill="#fff"/><circle cx="116" cy="94" r="6.5" fill="#fff"/><circle cx="84" cy="94" r="2.6"/><circle cx="116" cy="94" r="2.6"/><path d="M73 74 Q83 68 93 73 M107 73 Q117 68 127 74" fill="none"/><ellipse cx="100" cy="127" rx="6" ry="8"/>',
@@ -515,7 +517,9 @@ const EV={
 const S0=()=>({scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,ts:'open',ti:0,ins:[],lives:5,place:{},miss:0,pr:{}});
 let S=S0();
 const ITEMS=['wine','trophy','wound','knife','script','desk'];
-const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||!('lena' in S.ev);
+const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||!S.f.roof;
+const roofLeft=()=>!('lena' in S.ev);
+function unlockRoof(){if(S.f.roof)return;S.f.roof=1;sfx.ding();toast('New area unlocked: Rooftop');$('#bmove').classList.add('pulse')}
 const extLeft=()=>!S.f.badge||!S.f.hold||!('cole' in S.ev);
 function hudUpd(){const f=S.f;let o='';
  if(S.scene==='ext'){o=!f.badge?'Talk to the <b>officer</b> guarding the scene.':!f.hold?'Talk to <b>Cole</b>, the man in handcuffs.':'<b>MOVE</b> to Victor’s studio and investigate.'}
@@ -528,7 +532,7 @@ function pulse(id,on=1){$(id).classList.toggle('pulse',!!on)}
 function addEv(id,cb){if(id in S.ev){cb&&cb();return}S.ev[id]=0;hudUpd();sfx.ding();busy.m=1;const p=$('#evp');$('#evpi').innerHTML=evImg(id);$('#evpn').textContent=EV[id].n;p.classList.remove('hide');
  p.onclick=()=>{p.classList.add('hide');busy.m=0;sfx.click();cb&&cb()}}
 const gotEv=id=>r=>{addEv(id,r);return 'wait'};
-function addPr(id,cb){if(S.pr[id]){cb&&cb();return}S.pr[id]=1;sfx.ding();busy.m=1;const p=$('#evp');$('#evph').textContent='NEW PROFILE';$('#evpi').innerHTML=prImg(id);$('#evpn').textContent=PRF[id].n;p.classList.remove('hide');
+function addPr(id,cb){if(S.pr[id]){cb&&cb();return}S.pr[id]=1;if(lastW===id&&!dlg.classList.contains('hide')){nm.textContent=nameOf(id);nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}sfx.ding();busy.m=1;const p=$('#evp');$('#evph').textContent='NEW PROFILE';$('#evpi').innerHTML=prImg(id);$('#evpn').textContent=PRF[id].n;p.classList.remove('hide');
  p.onclick=()=>{p.classList.add('hide');$('#evph').textContent='NEW EVIDENCE';busy.m=0;sfx.click();cb&&cb()}}
 const gotPr=id=>r=>{addPr(id,r);return 'wait'};
 // older saves: rebuild the profile list from story flags
@@ -549,7 +553,7 @@ function next(){
  if(typeof l==='function'){if(l(next)!=='wait')next();return}
  const[w,t,m,fx]=l,p=PAL[w],tri=S.scene==='trial'||S.scene==='fin';
  const opening=dlg.classList.contains('hide');dlg.classList.remove('hide');if(opening){dlg.classList.remove('in');void dlg.offsetWidth;dlg.classList.add('in')}$('#cxtag').classList.add('hide');$('#cxnav').classList.add('hide');$('#more').classList.remove('hide');
- if(nm.textContent!==p.nm||opening){nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}nm.textContent=p.nm;nm.style.background=p.c;nm.classList.toggle('hide',!p.nm);
+ const pn=nameOf(w);if(nm.textContent!==pn||opening){nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}nm.textContent=pn;nm.style.background=p.c;nm.classList.toggle('hide',!pn);
  tx.className=w==='nar'?'nar':w==='think'?'think':w==='mono'?'mono':'';
  if(w!=='you'&&w!=='nar'&&w!=='think'&&w!=='mono'){if(tri)setTpor(w,m);else{porEl.innerHTML=por(w,m);if(w!==lastW){porEl.classList.remove('pop');void porEl.offsetWidth;porEl.classList.add('pop')}}lastW=w}
  else if((w==='nar'||w==='mono')&&!tri){porEl.innerHTML='';lastW=''}
@@ -587,6 +591,7 @@ const CONV={
   topics:[
    {id:'read',q:'What’s your read on this?',a:[['miller','Locked room, one survivor, his prints on the knife. I’ve closed cases on less.','h'],['miller','But it looks a little too clean. Don’t quote me on that.','w']]},
    {id:'body',q:'What do we know about the body?',a:[['miller','Single puncture wound to the neck. The coroner’s on the way up; the preliminary report is already in.','n'],['miller','Look at him yourself if you want the details.','n']]},
+   {id:'wit',q:'Were there any witnesses?',a:[['miller','One. Lena Seymour, the broadcast director. She’s the one who found them.','n'],['miller','We just finished questioning her. She went up to the roof to get some fresh air.','n'],['miller','Can’t blame her. She looked terrified.','w'],['you','I’ll go talk to her.'],['miller','Go easy on her, Auditor.','a'],()=>unlockRoof()]},
    {id:'hint',q:'What haven’t I checked yet?',a:[r=>{const e=S.ev,left=[!('wine' in e)&&'the wine bottle',!('trophy' in e)&&'the trophy',!('desk' in e)&&'the desk corner',!('wound' in e)&&'Victor himself',!('knife' in e)&&'the knife on the floor',!('script' in e)&&'the papers on his desk'].filter(Boolean);
   Q.unshift(['miller',left.length?'You haven’t looked at '+left.join(', ')+'.':S.f.deduced&&(e.trophy!==1||e.script!==1)?'You told me the knife’s not the weapon. Then take a closer look at what you’ve already collected.':'You’ve seen everything in this room.','n']);}]}]}};
 // first talk with Cole: straight from "What happened?" into the Clause 404 scene
@@ -648,7 +653,7 @@ function extSVG(){const held=S.f.hold;return `<svg viewBox="0 0 756 1344" preser
  ${hit('cole','<rect x="360" y="600" width="200" height="660"/>','Cole')}${hit('cop','<rect x="562" y="636" width="170" height="540"/>','Police officer')}</svg>`}
 function ext(){ui(1);stage.innerHTML=extSVG();hudUpd();
  if(!S.f.extIntro){S.f.extIntro=1;say([['nar','21:22. Outside VeriCast HQ. A drone hums overhead, broadcasting a man in handcuffs to millions.'],['nar','The jury gauge on every screen in the city reads 89% GUILTY. When it locks, the sentence is carried out on air.']])}}
-const reScene=()=>{if(S.scene==='ext')stage.innerHTML=extSVG();else if(S.scene==='studio')stage.innerHTML=studioSVG();else if(S.scene==='body')stage.innerHTML=bodySVG();hudUpd()};
+const reScene=()=>{if(S.scene==='roof')stage.innerHTML=roofSVG();else if(S.scene==='ext')stage.innerHTML=extSVG();else if(S.scene==='studio')stage.innerHTML=studioSVG();else if(S.scene==='body')stage.innerHTML=bodySVG();hudUpd()};
 // before the badge is shown, every NPC except the officer is blocked by him
 const shoo=()=>say([['cop','Hey! This is an active investigation area. Civilians, please leave.','a'],['think','I’m not getting near anyone like this. I should deal with the officer first.']]);
 // officer choice: show evidence (opens Case Files to present) or leave
@@ -666,9 +671,7 @@ const CS='<defs><linearGradient id="csf" x1="0" y1="0" x2="0" y2="1"><stop offse
 function studioSVG(){const e=S.ev;return `<svg viewBox="0 0 1512 2688" preserveAspectRatio="xMidYMid slice">${CS}
  ${e.trophy!==1?ring(990,1400,90):''}${!('wine' in e)?ring(1290,1610,70):''}${!('desk' in e)?ring(330,1590,46):''}${!('wound' in e)?ring(660,1300,80):''}${e.knife!==1?ring(160,2090,70):''}${e.script!==1?ring(1460,1330,56):''}
  ${hit('city','<rect x="1200" y="430" width="312" height="440"/>','Window')}${hit('desk2','<rect x="1080" y="880" width="432" height="250"/>','Second desk')}${hit('cops','<rect x="760" y="680" width="300" height="400"/>','Officers at the cabinet')}${hit('cams','<rect x="20" y="690" width="170" height="150"/>','Broadcast camera')}${hit('cams','<rect x="1030" y="680" width="190" height="130"/>','Broadcast camera')}${hit('chair','<rect x="670" y="960" width="260" height="230"/>','Armchair')}${hit('cup','<circle cx="540" cy="1090" r="45"/>','Coffee cup')}
- <defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="lm"><rect x="1230" y="650" width="220" height="360" fill="url(#lf)"/></mask></defs>
- <image href="img/lena_${S.t.lena?.met?0:2}.webp" x="1240" y="655" width="190" height="339" mask="url(#lm)"/>
- ${hit('miller','<rect x="170" y="560" width="350" height="560"/>','Chief Miller')}${hit('lena','<rect x="1240" y="655" width="190" height="330"/>','Lena')}${hit('trophy','<rect x="700" y="1170" width="700" height="430"/>','Scales of Justice trophy')}${hit('wine','<rect x="1090" y="1480" width="400" height="250"/>','Wine bottle')}
+ ${hit('miller','<rect x="170" y="560" width="350" height="560"/>','Chief Miller')}${hit('trophy','<rect x="700" y="1170" width="700" height="430"/>','Scales of Justice trophy')}${hit('wine','<rect x="1090" y="1480" width="400" height="250"/>','Wine bottle')}
  ${hit('body','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}${hit('desk','<circle cx="330" cy="1590" r="70"/>','Desk corner')}${hit('knife','<rect x="30" y="2000" width="260" height="170"/>','Utility knife')}${hit('script','<rect x="1390" y="1250" width="122" height="150"/>','Papers on the desk')}</svg>`}
 function studio(){ui(1);stage.innerHTML=studioSVG();hudUpd();
  if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Rhee’s office-studio, 40th floor. He lies where he fell. Two officers are going through his filing cabinet. The door was locked from the inside.'],['miller','Chief Sarah Miller. So you’re the rookie who froze my broadcast.','h'],gotPr('miller'),['miller','Locked room. One body. One man holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
@@ -696,13 +699,21 @@ HS.studio={
 function bodySVG(){const e=S.ev;return `<svg viewBox="440 880 600 1067" preserveAspectRatio="xMidYMid slice">${CS}
  ${!('wound' in e)?ring(690,1305,34):''}${hit('wound','<circle cx="690" cy="1305" r="60"/>','Victor’s neck')}${hit('vic','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}
  <text x="740" y="1700" text-anchor="middle" font-size="18" fill="#fffc">Close-up · Victor Rhee</text></svg><button class="back" data-hs="back">← Back to studio</button>`}
+const LIGHTS='<defs><radialGradient id="rg2"><stop offset="0" stop-color="#fff2f0"/><stop offset=".18" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#ff1a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient></defs><g style="mix-blend-mode:screen"><circle class="bcn" cx="529" cy="122" r="26" fill="url(#rg2)"/><circle class="bcn" cx="299" cy="190" r="24" fill="url(#rg2)" style="animation-delay:-1.1s"/><circle class="flk" cx="687" cy="876" r="22" fill="url(#rg2)"/><circle class="flk" cx="589" cy="1013" r="20" fill="url(#rg2)" style="animation-delay:-.7s"/></g>';
+function roofSVG(){return `<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/title.jpg" width="756" height="1344"/>${LIGHTS}
+ ${hit('skyline','<rect x="0" y="380" width="756" height="660"/>','City skyline')}${hit('screen','<rect x="290" y="490" width="230" height="200"/>','VeriCast screen')}${hit('rdrone','<rect x="40" y="200" width="380" height="250"/>','Drone')}
+ <ellipse cx="610" cy="1340" rx="190" ry="30" fill="#000" opacity=".45"/><image href="img/lena_2.webp" x="420" y="800" width="360" height="642"/>
+ ${hit('lena','<rect x="440" y="800" width="316" height="544"/>','Lena')}</svg>`}
+function roof(){ui(1);stage.innerHTML=roofSVG();hudUpd();
+ if(!S.f.roofIntro){S.f.roofIntro=1;say([['think','The roof terrace. Cold wind, city lights... and a woman standing alone by the railing, clutching her ID badge.']])}}
+HS.roof={lena:()=>convo('lena')};
 function bodyScene(){ui(1);stage.innerHTML=bodySVG();hudUpd()}
 HS.body={
  wound(){if('wound' in S.ev)return say([['miller','8 cm deep, angled upward. I read the note too.','n'],['you','I know. I just keep coming back to it.']]);
   say([['you','The neck...'],['miller','Coroner’s preliminary: a single puncture wound. 8 centimeters deep.','n'],['miller','Angled sharply upward.','n'],['you','Upward? Cole is taller than Victor.'],['miller','People twist in a struggle. Don’t overthink it, Auditor.','a'],gotEv('wound')],checkTrial)},
  vic(){say([['you','Expensive suit.'],['miller','Tailored. He dressed for the camera, even on his last night.','n'],['you','Whatever killed him went in at the neck.'],['miller','Then look at the neck, Auditor.','a']])},
  back(){go('studio')}};
-HS.studio.miller=()=>convo('miller');HS.studio.lena=()=>convo('lena');HS.body.miller=()=>convo('miller');
+HS.studio.miller=()=>convo('miller');HS.body.miller=()=>convo('miller');
 // things worth a look that aren't evidence: the player's own thoughts
 const TH={
  drone:()=>S.f.hold?'The drone’s light has turned amber. The broadcast is frozen... for now.':'A VeriCast broadcast drone. That red lens means millions of people are watching everything that happens here.',
@@ -714,7 +725,10 @@ const TH={
  cops:()=>'Two officers going through Victor’s filing cabinet. I hope they know what they’re looking for.',
  cams:()=>'Broadcast cameras, all aimed at the desk. Victor’s office doubled as his studio.',
  chair:()=>'A leather armchair. From the look of it, nobody sat in it tonight.',
- cup:()=>'Cold coffee, barely touched. Victor was working late.'};
+ cup:()=>'Cold coffee, barely touched. Victor was working late.',
+ rdrone:()=>'A VeriCast drone, hovering just off the roof. Even up here, someone is always watching.',
+ screen:()=>'“VERICAST // LIVE TRIAL.” The broadcast is on hold, but the gauge is still glowing.',
+ skyline:()=>'The city glitters forty floors down. Millions of people out there are waiting for a verdict.'};
 const REV={
  trophy:[['miller','Wait. The tip of that spire... it isn’t just wine. There’s clotted blood under it.','s'],['you','And that spire is about 8 cm long.'],['miller','...Same depth as the wound. Huh.','w']],
  knife:[['you','There’s a lock stop on the slider track. The blade can’t extend past 3 cm.'],['miller','And the wound is 8 cm deep. That doesn’t add up.','s'],['miller','I’m not putting that in my report yet.','a']],
@@ -726,10 +740,10 @@ function dedPick(id){if(id!=='wound'){sfx.bad();return say([['miller','And how e
 function checkTrial(){hudUpd();if(S.f.siren)return;
  if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
  if(studioLeft())return;
- if(!('lena' in S.ev)){if(S.scene!=='ext'&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena’s right over there by the window. Go take her statement.','n']])}return}
- S.f.siren=1;say([S.scene==='ext'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and the witness is on record. We’re out of time.','w'],['nar','A siren wails across the city. The investigation delay is over.']],siren)}
+ if(!('lena' in S.ev)){if((S.scene==='studio'||S.scene==='body')&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena Seymour. She went up to the roof for some air. Go take her statement.','n'],()=>unlockRoof()])}return}
+ S.f.siren=1;say([S.scene!=='studio'&&S.scene!=='body'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and the witness is on record. We’re out of time.','w'],['nar','A siren wails across the city. The investigation delay is over.']],siren)}
 function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen){S.ts='open';go('trial')}},3200)}
-stage.addEventListener('click',e=>{if(busy.d||busy.m||!['ext','studio','body'].includes(S.scene))return;const h=e.target.closest('[data-hs]');
+stage.addEventListener('click',e=>{if(busy.d||busy.m||!['ext','studio','body','roof'].includes(S.scene))return;const h=e.target.closest('[data-hs]');
  if(!h){if(e.target.closest('svg'))say([['think','Nothing of interest here.']]);return}
  sfx.click();const id=h.dataset.hs,fn=HS[S.scene]?.[id];if(fn)return fn();if(TH[id])say([['think',TH[id]()]])});
 stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-hs]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -739,11 +753,11 @@ const cancel={label:'Never mind.',cls:'end',fn:()=>{busy.d=0}};
 // INSPECT: switch to a magnifying-glass lens. Nothing is revealed; the player looks for themselves
 const lensOff=()=>stage.classList.remove('lens');
 stage.addEventListener('click',()=>{if(stage.classList.contains('lens'))setTimeout(lensOff,0)},true);
-const PLACES=[['ext','Outside VeriCast HQ','VeriCast HQ · street level','url(img/ext.jpg) 50% 52%/cover'],['studio','Victor’s studio','40th floor · crime scene','url(img/crime.jpg) 55% 58%/cover']];
+const PLACES=[['roof','Rooftop','VeriCast HQ · roof terrace','url(img/title.jpg) 50% 85%/cover'],['ext','Outside VeriCast HQ','VeriCast HQ · street level','url(img/ext.jpg) 50% 52%/cover'],['studio','Victor’s studio','40th floor · crime scene','url(img/crime.jpg) 55% 58%/cover']];
 $('#bmove').onclick=()=>{if($('#bmove').classList.contains('on')){sfx.click();$('#choices').classList.add('hide');$('#bmove').classList.remove('on');busy.d=0;return}if(busy.d||busy.m)return;sfx.click();
  if(!S.f.move){toast(S.f.badge?'Talk to Cole first to unlock MOVE':'Talk to the officer first');return}pulse('#bmove',0);
  const here=S.scene==='body'?'studio':S.scene;
- $('#bmove').classList.add('on');lensOff();menu('Where do you want to go?',[...PLACES.map(([id,l,sub,bg])=>{const seen=S.f['v_'+id],me=id===here;return{cls:'loc'+(me?' here':''),html:`<span class="th${seen?'':' noise'}" style="${seen?'background:'+bg:''}">${seen?'':'<b>?</b>'}${me?'<em>YOU ARE HERE</em>':''}</span><span class="ln"><b>${l}</b><small class="mt">${!seen?'I’ve not been here yet.':(id==='ext'?extLeft():studioLeft())?'I don’t think I’ve investigated everything here.':sub}</small></span>`,fn:()=>{busy.d=0;if(me){toast('You are already here');return}travel(id)}}}),cancel])};
+ $('#bmove').classList.add('on');$('#bmove').classList.remove('pulse');lensOff();menu('Where do you want to go?',[...PLACES.filter(p=>p[0]!=='roof'||S.f.roof).map(([id,l,sub,bg])=>{const seen=S.f['v_'+id],me=id===here;return{cls:'loc'+(me?' here':''),html:`<span class="th${seen?'':' noise'}" style="${seen?'background:'+bg:''}">${seen?'':'<b>?</b>'}${me?'<em>YOU ARE HERE</em>':''}</span><span class="ln"><b>${l}</b><small class="mt">${!seen?'I’ve not been here yet.':(id==='ext'?extLeft():id==='roof'?roofLeft():studioLeft())?'I don’t think I’ve investigated everything here.':sub}</small></span>`,fn:()=>{busy.d=0;if(me){toast('You are already here');return}travel(id)}}}),cancel])};
 function travel(id){S.f.moved=1;const f=$('#fade');f.classList.add('on');const g0=gen;setTimeout(()=>{if(g0!==gen)return;go(id);f.classList.remove('on');if(id==='studio'&&!S.f.rode){S.f.rode=1}},380)}
 
 /* ---------------- case files ---------------- */
@@ -1003,7 +1017,7 @@ function endCard(){$('#end').classList.remove('hide');$('#estat').textContent=S.
 $('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
 
 /* ---------------- menu: save / load / title ---------------- */
-const SK='vericast-case0-slot-',SLOTS=3,PLACE={pro:'Prologue',ext:'Outside VeriCast HQ',studio:'Victor’s studio',body:'Victor’s studio',trial:'Trial',close:'Closing argument',fin:'Verdict'};
+const SK='vericast-case0-slot-',SLOTS=3,PLACE={pro:'Prologue',roof:'Rooftop',ext:'Outside VeriCast HQ',studio:'Victor’s studio',body:'Victor’s studio',trial:'Trial',close:'Closing argument',fin:'Verdict'};
 const rdSlot=i=>{try{return JSON.parse(localStorage.getItem(SK+i)||'null')}catch(e){return null}};
 const anySave=()=>{for(let i=0;i<SLOTS;i++)if(rdSlot(i))return true;return false};
 const TSN={open:'opening',t1:'Lena’s testimony',logic:'the real weapon',weapon:'the real weapon',t2:'cross-examination',who:'who used it'};
@@ -1027,10 +1041,10 @@ function resetUI(){gen++;stopMusic(0);$('#bmove').classList.remove('on');$('#fbt
 
 /* ---------------- scene router ---------------- */
 function ui(on){$('#hud').classList.toggle('hide',!on);$('#abar').classList.toggle('hide',!on)}
-const SC={title:titleScreen,pro:prologue,intro,ext,studio,body:bodyScene,trial,close:closing,fin,end:endCard};
+const SC={title:titleScreen,pro:prologue,intro,ext,roof,studio,body:bodyScene,trial,close:closing,fin,end:endCard};
 const areaMusic=sc=>sc==='ext'&&!S.f.hold?'auditor':sc==='ext'&&!S.f.moved?'savior':'inv';
-function go(sc){if(['ext','studio','body'].includes(sc))music(areaMusic(sc));else if(sc!=='title'&&sc!=='intro'&&sc!=='pro'&&sc!=='fin')stopMusic(sc==='trial'?0:900);if(sc==='title')stopMusic(0);S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices','#gover','#tear','#shock'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
- stage.innerHTML='';porEl.innerHTML='';$('#tpor').innerHTML='';if(sc==='ext'||sc==='studio'||sc==='body')S.f['v_'+(sc==='body'?'studio':sc)]=1;lensOff();$('#tlab').innerHTML='';pulse('#fbtn',0);dlg.classList.add('hide');ui(0);(SC[sc]||titleScreen)();}
+function go(sc){if(['ext','studio','body','roof'].includes(sc))music(areaMusic(sc));else if(sc!=='title'&&sc!=='intro'&&sc!=='pro'&&sc!=='fin')stopMusic(sc==='trial'?0:900);if(sc==='title')stopMusic(0);S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices','#gover','#tear','#shock'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
+ stage.innerHTML='';porEl.innerHTML='';$('#tpor').innerHTML='';if(['ext','studio','body','roof'].includes(sc))S.f['v_'+(sc==='body'?'studio':sc)]=1;lensOff();$('#tlab').innerHTML='';pulse('#fbtn',0);dlg.classList.add('hide');ui(0);(SC[sc]||titleScreen)();}
 function start(d){try{if(d&&d.scene&&SC[d.scene]){S=Object.assign(S0(),JSON.parse(JSON.stringify(d)));fixPr()}}catch(e){S=S0()}go(S.scene)}
 try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
