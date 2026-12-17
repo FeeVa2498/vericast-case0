@@ -394,7 +394,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   .evc small{opacity:.65}
   @keyframes evIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}}
   </style>
-  <div id="evp" class="lay hide" role="dialog" aria-label="New evidence"><div class="evc"><div class="evh" id="evph">NEW EVIDENCE</div><div id="evpi" class="evi"></div><b id="evpn"></b><p>has been added to the Case Files</p><small>Tap to continue</small></div></div>
+  <div id="evp" class="lay hide" role="dialog" aria-label="New evidence"><div class="evc"><div class="evh" id="evph">NEW EVIDENCE</div><div id="evpi" class="evi"></div><b id="evpn"></b><p id="evpt">has been added to the Case Files</p><small>Tap to continue</small></div></div>
   <style>
   #tear{z-index:36;overflow:hidden;animation:tearIn 1.9s forwards}
   #tear .tp{position:absolute;inset:0;background:#0a1a3a url(img/s2.jpg) 30% 20%/150cqw auto no-repeat;animation:tpZ 1.9s ease-out}
@@ -418,6 +418,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   <div id="tear" class="lay hide"><div class="tp"></div><div class="ta"></div><div class="tb"></div><b>I GOT IT!</b></div>
   <div id="shock" class="lay hide"></div>
   <div id="gover" class="lay hide"><div><div class="big">GUILTY</div><p>The Auditor lost all credibility. The jury locked at 100% GUILTY, and Cole Shaw was sentenced on air.</p><button id="gretry" class="btn pri">Try again</button><button id="gtitle" class="btn">Return to title</button></div></div>
+  <style>
+  #namebox{z-index:44;background:#05060ccc;display:grid;place-items:center;padding:7cqw}
+  #namebox form{width:100%;background:linear-gradient(#1a2440,#0d1426);border:.6cqw solid var(--gold);border-radius:3cqw;padding:5cqw;display:grid;gap:3cqw;animation:evIn .45s cubic-bezier(.2,.9,.3,1.2)}
+  #namebox h2{margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:7cqw;color:var(--yel)}
+  #namebox p{margin:0;font-size:3.5cqw;color:#d8d4ee}
+  #nameIn{font:inherit;font-size:5cqw;padding:2.6cqw 3cqw;border-radius:2cqw;border:.5cqw solid #d9b46a90;background:#05060c;color:#fff;width:100%}
+  #nameIn:focus{outline:.6cqw solid var(--cy)}
+  #nameIn.bad{animation:bad .5s;border-color:var(--red)}
+  </style>
+  <div id="namebox" class="lay hide" role="dialog" aria-label="Enter your name"><form onsubmit="return false"><h2>Enter your name</h2><p>Every Auditor signs their name to an audit.</p><input id="nameIn" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="nameOk" class="btn pri" type="button">Confirm</button></form></div>
   <div id="objx" class="hide"></div>
   <div id="siren" class="lay hide"><div><b>TIME’S UP</b><p>The Clause 404 investigation delay has ended.<br>Return to the scene. The live trial resumes now.</p></div></div>
   <div id="stamp" class="hide"></div>
@@ -425,7 +435,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   <div id="toast"></div>
   <div id="flash"></div>
   <div id="fade"></div>
-  <div id="end" class="lay hide"><div><div class="big">NOT GUILTY</div><img src="img/colef_3.webp" alt="Cole, free"><h2>Case 0 closed</h2><p>The jury locked at 99% NOT GUILTY. Cole walked free on air, and he’s offered to be your mentor.</p><p id="estat"></p><p style="color:var(--amb);font-weight:700">Case 1 — coming soon</p><button id="replay" class="btn pri" style="padding:0 10cqw;margin-top:2cqw">Play again</button></div></div>
+  <div id="end" class="lay hide"><div><div class="big">NOT GUILTY</div><img src="img/colef_3.webp" alt="Cole, free"><h2>Case 0 closed</h2><p>The jury locked at 99% NOT GUILTY. Cole walked free, but his files on VeriCast are gone. From now on, he’s the voice in your ear.</p><p id="estat"></p><p style="color:var(--amb);font-weight:700">Case 1 — coming soon</p><button id="replay" class="btn pri" style="padding:0 10cqw;margin-top:2cqw">Play again</button></div></div>
 </div>
 
 <script>
@@ -457,12 +467,13 @@ const SPR={
  miller:{m:{h:0,n:1,a:2,s:2,w:3},h:[372,370,370,371],k:.25},
  cop:{m:{a:0,n:1,s:2,h:3,w:1},h:[351,351,335,351],k:.26},
  arb:{m:{n:0,h:1,a:2,s:2,w:3},h:[296,343,284,289],k:.22},
- lena:{m:{n:0,h:0,s:1,w:2,a:3},h:[494,492,476,477],k:.19}};
-const sprKey=w=>w==='cole'&&S.f.freed?'colef':w;
+ lena:{m:{n:0,h:0,s:1,w:2,a:3},h:[494,492,476,477],k:.19},
+ hero:{m:{n:0,s:1,w:2,a:3,h:3},h:[416,413,380,416],k:.22}};
+const sprKey=w=>w==='you'?'hero':w==='cole'&&S.f.freed?'colef':w;
 function sprImg(w,m,k){const key=sprKey(w),s=SPR[key];if(!s)return '';const i=s.m[m]??0;return `<img src="img/${key}_${i}.webp" style="height:${(s.h[i]*(k||s.k)).toFixed(1)}cqw" alt=""${w==='arb'&&!k?' class="holo"':''}>`}
 Object.keys(SPR).forEach(k=>SPR[k].h.forEach((_,i)=>{new Image().src=`img/${k}_${i}.webp`}));
 // important characters stay "???" until they introduce themselves; minor ones go by their job title
-const nameOf=w=>['cole','miller','lena'].includes(w)&&!S.pr?.[w]?'???':PAL[w].nm;
+const nameOf=w=>w==='you'?(S.name||'You'):['cole','miller','lena'].includes(w)&&!S.pr?.[w]?'???':PAL[w].nm;
 function face(m){const E={
  n:'<ellipse cx="84" cy="94" rx="4" ry="5"/><ellipse cx="116" cy="94" rx="4" ry="5"/><path d="M74 82 L92 81 M108 81 L126 82"/><path d="M90 124 Q100 127 110 124" fill="none"/>',
  s:'<circle cx="84" cy="94" r="6.5" fill="#fff"/><circle cx="116" cy="94" r="6.5" fill="#fff"/><circle cx="84" cy="94" r="2.6"/><circle cx="116" cy="94" r="2.6"/><path d="M73 74 Q83 68 93 73 M107 73 Q117 68 127 74" fill="none"/><ellipse cx="100" cy="127" rx="6" ry="8"/>',
@@ -491,7 +502,7 @@ const EVSVG={
  script:'<svg viewBox="0 0 100 100"><path d="M22 8 h44 l14 14 v70 h-58Z" fill="#f3ead3" stroke="#bbb"/><path d="M66 8 v14 h14" fill="#e2d6b8"/><text x="28" y="22" font-size="6" font-weight="700" fill="#222">VERICAST PRIME</text><text x="28" y="29" font-size="4.5" fill="#8a1a22">LIVE SCRIPT · 21:30</text>'+[0,1,2,3,4,5,6].map(i=>`<path d="M28 ${38+i*7} h${30+(i*13)%20}" stroke="#776" stroke-width="1.6"/>`).join('')+'</svg>'};
 const PRF={
  cole:{n:'Cole Shaw',img:'img/cole_0.webp',fit:'cover top',on:()=>!!S.pr.cole,d:'Former FBI agent. Found at the scene holding the knife, now the defendant. Has spent three years building files on rigged VeriCast trials.'},
- victor:{n:'Victor Rhee',img:'img/ev_victor.jpg',fit:'cover',on:()=>!!S.pr.victor,d:'Chief Arbiter of VeriCast and the face of livestream justice. The victim: found dead in his locked 40th-floor studio at 21:15.'},
+ victor:{n:'Victor Rhee',img:'img/ev_victor.jpg',fit:'cover',on:()=>!!S.pr.victor,d:'Chief Arbiter of VeriCast and the face of livestream justice. The victim: found dead in his 40th-floor studio at 21:15.'},
  lena:{n:'Lena Seymour',img:'img/lena_0.webp',fit:'cover top',on:()=>!!S.pr.lena,d:'VeriCast broadcast director. Watched the fight through the control-room glass and triggered the emergency stream.'},
  miller:{n:'Chief Sarah Miller',img:'img/miller_1.webp',fit:'cover top',on:()=>!!S.pr.miller,d:'Police chief running the scene. Sharp, skeptical of Auditors, and convinced Cole did it.'},
  arb:{n:'Presiding Arbiter',img:'img/arb_0.webp',fit:'cover top',on:()=>!!S.pr.arb,d:'The judge of VeriCast trials, projected live by drone. Rules the moment the jury gauge locks.'}};
@@ -499,20 +510,22 @@ const prImg=k=>`<img src="${PRF[k].img}" alt="" class="${PRF[k].fit}">`;
 const evImg=k=>{const e=EV[k];return e.img?`<img src="${e.img}" alt="" class="${e.fit||''}">`:EVSVG[k]||ic(e.ic)};
 const EV={
  badge:{n:'Auditor Badge',ic:'badge',img:'img/ev_badge.jpg',fit:'cover',d:'Tier 1 Independent Justice Auditor license. Carries the authority to invoke Clause 404 and enter an active VeriCast scene.'},
- cole:{n:'Cole’s Account',ic:'talk2',img:'img/cole_0.webp',fit:'cover top',d:'Victor invited Cole to his studio at 21:00 to “negotiate” over Cole’s files on rigged VeriCast trials. They fought, Victor shoved him, and everything went black. He woke to find Victor dead and remembers nothing in between. He says he didn’t do it.'},
- lena:{n:'Lena’s Statement',ic:'talk',img:'img/lena_0.webp',fit:'cover top',d:'Watched the fight through the control-room glass. Victor shoved Cole and both went down behind the desk, out of her sight. Then silence, for how long she doesn’t know. She unlocked the door and found Cole kneeling over Victor holding a knife, then triggered the emergency stream.'},
- wine:{n:'Shattered Wine Bottle',ic:'wine',img:'img/ev_wine.jpg',fit:'cover',d:'Red wine spilled across the desk, right over the fallen trophy’s spire. Miller thinks the bottle broke in the fight.'},
- trophy:{n:'Scales of Justice Trophy',ic:'trophy',img:'img/ev_trophy.jpg',fit:'cover',x3:1,d:'Victor’s award: brass scales on a wooden base, topped by a sharp 8 cm spire. Knocked over on the desk beside the broken wine bottle.',d2:'Updated: the spire tip is coated in red wine, and under the wine there’s clotted blood. This is the real weapon.'},
+ cole:{n:'Cole’s Account',ic:'talk2',img:'img/cole_0.webp',fit:'cover top',d:'Victor invited Cole to his office at 21:00, saying he had something on a case Cole was chasing. Cole brought his files. Victor poured wine and drank first, so Cole drank too. Victor said things he shouldn’t have known; Cole lost his temper, then everything went black. He woke beside Victor’s body with the knife in his hand.'},
+ lena:{n:'Lena’s Statement',ic:'talk',img:'img/lena_0.webp',fit:'cover top',d:'Lena brought a bottle of wine, then Victor sent her to the next room. Through the glass wall she saw them argue, then Cole attacked and both went down behind the desk. After a silence she went in and found Cole kneeling over Victor with a knife. She called the police, who started the broadcast.'},
+ wine:{n:'Shattered Wine Bottle',ic:'wine',img:'img/ev_wine.jpg',fit:'cover',d:'Victor’s best bottle, a very expensive red. Broken on the desk; wine splashed everywhere, including all over the fallen trophy.'},
+ glasses:{n:'Two Wine Glasses',ic:'wine',img:'img/ev_glasses.jpg',fit:'cover',d:'Two glasses knocked over on Victor’s desk. Both were used: both still hold traces of the same red wine.'},
+ trophy:{n:'Scales of Justice Trophy',ic:'trophy',img:'img/ev_trophy.jpg',fit:'cover',x3:1,d:'Victor’s award: brass scales on a wooden base, topped by a sharp spire about 8 cm long. Knocked over on the desk and drenched in wine.',d2:'Updated: wine is splashed all over it, but the tip of the spire is a darker, clotted red. Blood.'},
  wound:{n:'Autopsy Note',ic:'note',img:'img/ev_wound.jpg',fit:'cover',d:'Single puncture wound to the neck, 8 cm deep, angled sharply upward.'},
- knife:{n:'Utility Knife',ic:'knife',img:'img/ev_knife.jpg',fit:'cover',x3:1,d:'Yellow utility knife found on the floor near the body (marker 2). Cole’s fingerprints are on the handle. A lock stop on the slider only lets the blade out 3 cm.'},
- script:{n:'Victor’s Script',ic:'script',img:'img/ev_script.jpg',fit:'cover',x3:1,d:'Victor’s notes for tonight’s 21:30 broadcast, left on the corner of his desk.',d2:'Updated: the back holds a terminal diagnosis (weeks to live) and a hand-drawn diagram of a spire entering a neck at an upward angle.'},
- desk:{n:'Desk Edge Bloodstain',ic:'desk',img:'img/ev_desk.jpg',fit:'cover',d:'A small smear on the sharp corner of the desk. Lab match: Cole’s blood, not Victor’s. He hit his head here.'}};
+ pills:{n:'Sleeping Pills',ic:'note',img:'img/ev_pills.jpg',fit:'cover',d:'A blister pack of sleeping pills from Victor’s breast pocket. Several have been popped out.',d2:'Updated (Lena’s testimony): Victor took them every night for weeks. They dissolve instantly in any liquid, and about ten minutes later the drinker falls into a deep sleep.'},
+ knife:{n:'Utility Knife',ic:'knife',img:'img/ev_knife.jpg',fit:'cover',x3:1,d:'Yellow utility knife found on the floor near the body. Bloodied, with Cole’s fingerprints on the handle. A lock stop on the slider only lets the blade out 3 cm.'},
+ medical:{n:'Medical Records',ic:'note',img:'img/ev_medical.jpg',fit:'cover',d:'Found in Victor’s filing cabinet. Diagnosis: stage IV cancer, terminal. Prognosis: a few weeks to live.'},
+ exec:{n:'Execution Report',ic:'note',img:'img/ev_exec.jpg',fit:'cover',d:'Found in Victor’s filing cabinet. A long VeriCast report listing hundreds of people sentenced and executed on air in trials Victor presided over, year by year. Names include Marcus Hale, Priya Venn, Diana Shaw, Tomas Okafor, Rita Lune and many more.'}};
 
 /* ---------------- state ---------------- */
-const S0=()=>({scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,ts:'open',ti:0,ins:[],lives:5,place:{},miss:0,pr:{}});
+const S0=()=>({name:'',scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,ts:'open',ti:0,ins:[],lives:5,place:{},miss:0,pr:{}});
 let S=S0();
-const ITEMS=['wine','trophy','wound','knife','script','desk'];
-const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||!S.f.roof;
+const ITEMS=['wine','glasses','trophy','wound','pills','knife','medical','exec'];
+const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.roof;
 const roofLeft=()=>!('lena' in S.ev);
 function unlockRoof(){if(S.f.roof)return;S.f.roof=1;sfx.ding();litMove()}
 function litMove(){const b=$('#bmove');b.classList.remove('lit','pulse');void b.offsetWidth;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),1000)}
@@ -531,6 +544,11 @@ const gotEv=id=>r=>{addEv(id,r);return 'wait'};
 function addPr(id,cb){if(S.pr[id]){cb&&cb();return}S.pr[id]=1;if(lastW===id&&!dlg.classList.contains('hide')){nm.textContent=nameOf(id);nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}sfx.ding();busy.m=1;const p=$('#evp');$('#evph').textContent='NEW PROFILE';$('#evpi').innerHTML=prImg(id);$('#evpn').textContent=PRF[id].n;p.classList.remove('hide');
  p.onclick=()=>{p.classList.add('hide');$('#evph').textContent='NEW EVIDENCE';busy.m=0;sfx.click();cb&&cb()}}
 const gotPr=id=>r=>{addPr(id,r);return 'wait'};
+function updEv(id,cb){S.ev[id]=1;sfx.ding();busy.m=1;const p=$('#evp');$('#evph').textContent='EVIDENCE UPDATED';$('#evpt').textContent='has been updated in the Case Files';$('#evpi').innerHTML=evImg(id);$('#evpn').textContent=EV[id].n;p.classList.remove('hide');
+ p.onclick=()=>{p.classList.add('hide');$('#evph').textContent='NEW EVIDENCE';$('#evpt').textContent='has been added to the Case Files';busy.m=0;sfx.click();cb&&cb()}}
+function askName(cb){const b=$('#namebox'),i=$('#nameIn');b.classList.remove('hide');busy.m=1;i.value=S.name||'';setTimeout(()=>i.focus(),50);
+ const ok=()=>{const v=i.value.replace(/[<>]/g,'').trim().slice(0,16);if(!v){i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');sfx.bad();return}S.name=v;b.classList.add('hide');busy.m=0;sfx.select();cb&&cb()};
+ $('#nameOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
 // older saves: rebuild the profile list from story flags
 function fixPr(){if(!S.pr)S.pr={};if(Object.keys(S.pr).length)return;if(S.t.cole?.met)S.pr.cole=1;if(S.f.sIntro)S.pr.miller=1;if(S.f.bodyIn)S.pr.victor=1;if(S.t.lena?.met)S.pr.lena=1;if(S.f.hold)S.pr.arb=1}
 function stamp(t,sub,col){const e=$('#stamp');e.innerHTML=`<div style="color:${col}">${t}<small>${sub}</small></div>`;e.classList.remove('hide');setTimeout(()=>e.classList.add('hide'),1800)}
@@ -540,18 +558,18 @@ function objection(cb,word='OBJECT!'){sfx.obj();const fs=word.length>8?46:66,o=$
 
 /* ---------------- dialogue + menus ---------------- */
 const dlg=$('#dlg'),nm=$('#nm'),tx=$('#tx'),porEl=$('#por');
-let Q=[],qcb=null,typ=null,cur='',lastW='';
-function say(lines,cb){Q=lines.slice();qcb=cb||null;busy.d=1;next()}
+let Q=[],qcb=null,typ=null,cur='',lastW='',qWait=null;
+function say(lines,cb){qWait=null;Q=lines.slice();qcb=cb||null;busy.d=1;next()}
 function next(){
  clearInterval(typ);typ=null;
  if(!Q.length){dlg.classList.add('hide');porEl.innerHTML='';stage.classList.remove('dim');lastW='';busy.d=0;const c=qcb;qcb=null;c&&c();return}
  const l=Q.shift();
- if(typeof l==='function'){if(l(next)!=='wait')next();return}
+ if(typeof l==='function'){const tok={};qWait=tok;if(l(()=>{if(qWait===tok){qWait=null;next()}})!=='wait'){qWait=null;next()}return}
  const[w,t,m,fx]=l,p=PAL[w],tri=S.scene==='trial'||S.scene==='fin';
  const opening=dlg.classList.contains('hide');dlg.classList.remove('hide');if(opening){dlg.classList.remove('in');void dlg.offsetWidth;dlg.classList.add('in')}$('#cxtag').classList.add('hide');$('#cxnav').classList.add('hide');$('#more').classList.remove('hide');
  const pn=nameOf(w);if(nm.textContent!==pn||opening){nm.classList.remove('nin');void nm.offsetWidth;nm.classList.add('nin')}nm.textContent=pn;nm.style.background=p.c;nm.classList.toggle('hide',!pn);
  tx.className=w==='nar'?'nar':w==='think'?'think':w==='mono'?'mono':'';
- if(w!=='you'&&w!=='nar'&&w!=='think'&&w!=='mono'){if(tri)setTpor(w,m);else{porEl.innerHTML=por(w,m);if(w!==lastW){porEl.classList.remove('pop');void porEl.offsetWidth;porEl.classList.add('pop')}}lastW=w}
+ if(tri&&w==='you'){setTpor('you',m||'n')}else if(w!=='you'&&w!=='nar'&&w!=='think'&&w!=='mono'){if(tri)setTpor(w,m);else{porEl.innerHTML=por(w,m);if(w!==lastW){porEl.classList.remove('pop');void porEl.offsetWidth;porEl.classList.add('pop')}}lastW=w}
  else if((w==='nar'||w==='mono')&&!tri){porEl.innerHTML='';lastW=''}
  stage.classList.toggle('dim',!tri&&!!porEl.innerHTML);
  if(m==='s'&&w!=='you'&&w!=='nar'&&w!=='think'){sfx.surprise();flash()}
@@ -561,7 +579,7 @@ function next(){
 // menu: a list of options; each option {label, fn, cls}
 function menu(title,opts,cls=''){const el=$('#choices');el.classList.toggle('logic',cls==='logic');el.innerHTML=`<p>${title}</p>`+opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" style="--i:${i}">${o.html||o.label}${/asked/.test(o.cls||'')?'<i class="tick" aria-label="asked"></i>':''}</button>`).join('');el.classList.remove('hide','in');void el.offsetWidth;el.classList.add('in');busy.d=1;sfx.click();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx.click();el.classList.add('hide');$('#bmove').classList.remove('on');opts[+b.dataset.i].fn()}}
-function advance(){if(!$('#choices').classList.contains('hide'))return;if(S.mode==='cx'){cxStep(1);return}if(typ){clearInterval(typ);typ=null;tx.textContent=cur;return}if(!busy.d)return;sfx.click();next()}
+function advance(){if(!$('#choices').classList.contains('hide'))return;if(S.mode==='cx'){cxStep(1);return}if(typ){clearInterval(typ);typ=null;tx.textContent=cur;return}if(!busy.d||qWait)return;sfx.click();next()}
 dlg.addEventListener('click',e=>{if(e.target.closest('#cxnav'))return;advance()});
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advance()}});
 $('#cxp').onclick=()=>cxStep(-1);$('#cxn').onclick=()=>cxStep(1);
@@ -570,28 +588,32 @@ $('#cxp').onclick=()=>cxStep(-1);$('#cxn').onclick=()=>cxStep(1);
 const CONV={
  cop:{intro:[['cop','Officer Barry Kade. The scene’s yours, Auditor. Anything you need.','n']],again:[['cop','Auditor. Need something?','n']],
   topics:[
-   {id:'what',q:'What happened here?',a:[['cop','Call came in at 21:15. An emergency VeriCast stream from the 40th floor. Chief Arbiter Victor Rhee, dead in his studio.','n'],['cop','That man by the barrier was in there with him, holding a knife. The studio door was locked from the inside.','a']]},
-   {id:'who',q:'Who called it in?',a:[['cop','The broadcast director, Lena Seymour. She’s upstairs in the studio with Chief Miller. Pretty shaken up.','n'],['cop','She’s the one who hit the emergency stream button.','n']]},
+   {id:'what',q:'What happened here?',a:[['cop','Call came in at 21:15 from the 40th floor. Chief Arbiter Victor Rhee, dead in his office.','n'],['cop','That man by the barrier was in there with him, covered in blood and holding a knife. We went live as soon as we arrived.','a']]},
+   {id:'who',q:'Who called it in?',a:[['cop','His assistant, Lena Seymour. She’s upstairs with Chief Miller. Pretty shaken up.','n']]},
    {id:'up',q:'Who’s in charge upstairs?',a:[['cop','Chief Sarah Miller. She’s good. She’s also not going to like you.','h']]}]},
  cole:{intro:[['cole','...','w'],['cole','Another spectator? Take a good look. Millions already have.','a'],['you','I’m not a spectator. I’m an Independent Justice Auditor.'],['cole','An Auditor. Didn’t think there were any of you left.','n'],['cole','Cole Shaw. Not that the name matters to the chat.','n'],gotPr('cole')],again:[['cole','You came back.','n']],
   stmt:'cole',noEnd:()=>!S.f.hold,topics:[
-   {id:'night',q:'What happened tonight?',a:()=>[['cole','Honestly? I don’t know.','w'],['cole','I was in Victor Rhee’s studio, talking. Then everything went black. When I came to, he was dead, and there was a knife in my hand.','w'],...(S.f.hold?[]:HOLDSEQ)]},
-   {id:'who',q:'Who are you, exactly?',req:()=>!!S.f.hold,a:[['cole','Cole Shaw. I used to be FBI. Financial crimes.','n'],['cole','For the last three years I’ve been building files on VeriCast trials. Seeded chat, bot votes, verdicts bought before the stream even starts.','a'],['cole','That made me Victor Rhee’s least favorite person in this city.','h']]},
-   {id:'why',q:'Why were you at Victor’s office tonight?',req:()=>!!S.f.hold,a:[['cole','He called me himself. Said he wanted to negotiate over my files. Nine o’clock, come alone.','n'],['cole','We argued. It got physical. He shoved me... and then nothing.','a'],['cole','I woke up on the floor and he was dead. I don’t remember anything in between.','w'],['cole','I should’ve known better than to walk into his studio alone.','w']]}]},
- lena:{intro:[['lena','Are you... with the police?','w'],['you','Independent Justice Auditor. You’re the one who called this in?'],['lena','I’m Lena Seymour. I direct Victor’s broadcasts. Directed, I guess.','w'],gotPr('lena')],again:[['lena','Did you need something else?','w']],
+   {id:'night',q:'What happened tonight?',a:()=>[['cole','Honestly? I don’t remember all of it.','w'],['cole','I was in Victor Rhee’s office. We had a drink, we argued... then everything went black.','w'],['cole','When I came to, he was on the floor, bleeding. There was a knife in my hand.','w'],...(S.f.hold?[]:HOLDSEQ)]},
+   {id:'who',q:'Who are you, exactly?',req:()=>!!S.f.hold,a:[['cole','Cole Shaw. Ex-FBI. I left the Bureau three years ago.','n'],['cole','Since then I’ve been investigating VeriCast. Rigged trials, fake witnesses, planted evidence. Verdicts decided before the stream even starts.','a'],['you','Why?'],['cole','...Personal reasons. Let’s leave it there for now.','w']]},
+   {id:'why',q:'Why were you at Victor’s office tonight?',req:()=>!!S.f.hold,a:[['cole','He called me himself. Said he had something on a case I’ve been chasing. Nine o’clock, come alone.','n'],['cole','I brought my files. Everything I had on VeriCast.','n'],['cole','He had his assistant bring a bottle of wine. I didn’t trust it, so he drank first. Then I drank too.','n'],['cole','Then he started talking... about things he shouldn’t have known. Things he had no right to say. I lost my temper.','a'],['cole','That’s the last thing I remember.','w']]}]},
+ lena:{intro:[['lena','Are you... with the police?','w'],['you','Independent Justice Auditor. You’re the one who called them?'],['lena','I’m Lena Seymour. I’m Mr. Rhee’s assistant. Was, I guess.','w'],gotPr('lena')],again:[['lena','Did you need something else?','w']],
   stmt:'lena',topics:[
-   {id:'saw',q:'What did you see?',a:[['lena','I was in the control room next door. It’s soundproof, but there’s a glass wall into the studio.','n'],['lena','Victor and that man were fighting over a folder. Victor shoved him, and they went down behind the desk.','w'],['lena','After that I couldn’t see them anymore. The big chair was in the way.','w']]},
-   {id:'after',q:'What happened after the fight?',a:[['lena','It went quiet. I don’t know for how long. I was frozen.','w'],['lena','Then I unlocked the studio door, and he was kneeling over Victor. Blood on his hands. Holding a knife.','s']]},
-   {id:'stream',q:'Why did you start the stream?',a:[['lena','I screamed, and I hit the Emergency VeriCast button. That’s protocol.','w'],['lena','I didn’t think. I just... wanted someone to see.','w']]}]},
+   {id:'saw',q:'What did you see?',a:[['lena','Mr. Rhee asked me to bring a bottle of wine for his guest. Then he sent me to the next room.','n'],['lena','There’s a glass wall between the offices. I saw them arguing, then Mr. Shaw attacked him and they went down behind the desk.','w'],['lena','I couldn’t see clearly after that. The desk was in the way.','w']]},
+   {id:'after',q:'What happened after the fight?',a:[['lena','It went quiet. I don’t know for how long. I was frozen.','w'],['lena','When I finally went in, Mr. Shaw was kneeling over Mr. Rhee. Blood everywhere. He had a knife in his hand.','s']]},
+   {id:'police',q:'What did you do then?',a:[['lena','I called the police. They were there in minutes.','w'],['lena','They’re the ones who started the VeriCast broadcast. I... I couldn’t even watch.','w']]}]},
  miller:{intro:[['miller','Need something, Auditor?','n']],again:[['miller','What now?','h']],
   topics:[
-   {id:'read',q:'What’s your read on this?',a:[['miller','Locked room, one survivor, his prints on the knife. I’ve closed cases on less.','h'],['miller','But it looks a little too clean. Don’t quote me on that.','w']]},
-   {id:'body',q:'What do we know about the body?',a:[['miller','Single puncture wound to the neck. The coroner’s on the way up; the preliminary report is already in.','n'],['miller','Look at him yourself if you want the details.','n']]},
-   {id:'wit',q:'Were there any witnesses?',a:[['miller','One. Lena Seymour, the broadcast director. She’s the one who found them.','n'],['miller','We just finished questioning her. She went up to the roof to get some fresh air.','n'],['miller','Can’t blame her. She looked terrified.','w'],['you','I’ll go talk to her.'],['miller','Go easy on her, Auditor.','a'],()=>unlockRoof()]},
-   {id:'hint',q:'What haven’t I checked yet?',a:[r=>{const e=S.ev,left=[!('wine' in e)&&'the wine bottle',!('trophy' in e)&&'the trophy',!('desk' in e)&&'the desk corner',!('wound' in e)&&'Victor himself',!('knife' in e)&&'the knife on the floor',!('script' in e)&&'the papers on his desk'].filter(Boolean);
-  Q.unshift(['miller',left.length?'You haven’t looked at '+left.join(', ')+'.':S.f.deduced&&(e.trophy!==1||e.script!==1)?'You told me the knife’s not the weapon. Then take a closer look at what you’ve already collected.':'You’ve seen everything in this room.','n']);}]}]}};
-// first talk with Cole: straight from "What happened?" into the Clause 404 scene
-const HOLDSEQ=[['you','Cole. Did you do it?'],['cole','...','n'],['cole','...No.','w'],['you','Then I’ll help you.'],()=>stopMusic(0),['cole','!!!','s','shake'],()=>music('savior'),['nar','You raise your Auditor Badge toward the drone’s lens.'],['you','Independent Justice Auditor, Tier 1. I invoke Clause 404. HOLD this broadcast!'],()=>{S.f.hold=1;sfx.gavel();stamp('CLAUSE 404','HOLD · BROADCAST FROZEN','#ffb020');reScene()},['arb','Clause 404 acknowledged. The broadcast is on hold.','n'],['arb','When your audit is complete, the trial resumes. Live.','a'],gotPr('arb'),['cole','...Thank you. Whoever you are.','h'],['you','I will need more information.'],['cole','Right... I’ll tell you everything I know.','n']];
+   {id:'read',q:'What’s your read on this?',a:[['miller','One body, one man covered in his blood, his prints on the knife. I’ve closed cases on less.','h'],['miller','But it looks a little too clean. Don’t quote me on that.','w']]},
+   {id:'body',q:'What do we know about the body?',a:[['miller','Single stab wound to the neck. The coroner’s preliminary is in.','n'],['miller','Look at him yourself if you want the details.','n']]},
+   {id:'wit',q:'Were there any witnesses?',a:[['miller','One. Lena Seymour, Victor’s assistant. She’s the one who called us.','n'],['miller','We just finished questioning her. She went up to the roof to get some fresh air.','n'],['miller','Can’t blame her. She looked terrified.','w'],['you','I’ll go talk to her.'],['miller','Go easy on her, Auditor.','a'],()=>unlockRoof()]},
+   {id:'hint',q:'What haven’t I checked yet?',a:[r=>{const e=S.ev,left=[!('wine' in e)&&'the wine bottle',!('glasses' in e)&&'the glasses',!('trophy' in e)&&'the trophy',!('wound' in e||'pills' in e)&&'Victor himself',!('knife' in e)&&'the knife on the floor',!('medical' in e)&&'what my officers found in the cabinet'].filter(Boolean);
+  Q.unshift(['miller',left.length?'You haven’t looked at '+left.join(', ')+'.':'You’ve seen everything in this room.','n']);}]}]}};
+// first talk with Cole: "What happened?" leads straight into the Clause 404 scene, then the player's name
+const HOLDSEQ=[['you','Cole.'],['you','I just want to know one thing.'],['cole','...Yes?','n'],['you','...Did you do it?'],['cole','...','n'],['cole','...No.','w'],['you','Then I’ll help you.'],()=>stopMusic(0),['cole','!!!','s','shake'],()=>music('savior'),
+ ['nar','You raise your Auditor Badge toward the drone’s lens.'],['you','Independent Justice Auditor, Tier 1. I invoke Clause 404. HOLD this broadcast!'],()=>{S.f.hold=1;sfx.gavel();stamp('CLAUSE 404','HOLD · BROADCAST FROZEN','#ffb020');reScene()},
+ ['arb','Clause 404 acknowledged. The broadcast is on hold.','n'],['arb','When your audit is complete, the trial resumes. Live.','a'],gotPr('arb'),['cole','...Thank you. Whoever you are.','h'],
+ r=>{askName(r);return 'wait'},()=>{Q.unshift(['you',`My name is ${S.name}. I’m an Independent Justice Auditor.`],['you','You said that you didn’t do it.'],['you','So I’ll take a shot in the dark and choose to believe in you.'])},
+ ['cole','...','s'],['you','I will need more information.'],['cole','Right... I’ll tell you everything I know.','n']];
 function convo(id){const C=CONV[id],st=S.t[id]||(S.t[id]={met:0,done:[]}),first=!st.met;st.met=1;
  say([...(first?C.intro:C.again),['you',first?'I have some questions.':'I have a few more questions.'],r=>{ask(id,r);return 'wait'}],()=>{C.end&&C.end();hudUpd()})}
 function ask(id,r){const C=CONV[id],st=S.t[id],ts=C.topics.filter(t=>!t.req||t.req());
@@ -623,7 +645,7 @@ function prologue(){stage.innerHTML='';proBg('s1');
   ['mono','That many drones only means one thing. Someone is about to go on trial. Live.'],['mono','I should take a look.']],()=>go('ext'))}
 function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');tView('press');glitchLoop()}
 function tView(v){tState=v;document.querySelectorAll('#title .logo,#title .sub').forEach(e=>e.classList.toggle('hide',v==='cases'));$('#tpress').classList.toggle('hide',v!=='press');$('#tmenu').classList.toggle('hide',v!=='menu');$('#tcases').classList.toggle('hide',v!=='cases');$('#tload').disabled=!anySave();
- if(v==='cases')$('#clist').innerHTML=[['Case 0','The Studio','url(img/crime.jpg) 55% 58%/cover',1],['Case 1','Locked'],['Case 2','Locked'],['Case 3','Locked']].map(([n,t,bg,on])=>`<button class="case${on?'':' lock'}" data-c="${on?'0':''}"><span class="th${on?'':' noise'}" style="${on?'background:'+bg:''}">${on?'':'<b>?</b>'}</span><b>${n}</b><small>${t}</small></button>`).join('')}
+ if(v==='cases')$('#clist').innerHTML=[['Case 0','The Studio','url(img/office.jpg) 50% 55%/cover',1],['Case 1','Locked'],['Case 2','Locked'],['Case 3','Locked']].map(([n,t,bg,on])=>`<button class="case${on?'':' lock'}" data-c="${on?'0':''}"><span class="th${on?'':' noise'}" style="${on?'background:'+bg:''}">${on?'':'<b>?</b>'}</span><b>${n}</b><small>${t}</small></button>`).join('')}
 function titlePress(){if(S.scene!=='title'||tState!=='press'||!$('#sys').classList.contains('hide'))return;sfx.ding();music('title');tView('menu')}
 $('#title').addEventListener('click',e=>{if(tState==='press')titlePress()});
 addEventListener('keydown',e=>{if(tState==='press')titlePress()});
@@ -633,7 +655,7 @@ $('#start').onclick=e=>pressFx(e.currentTarget,()=>tView('cases'));
 const SL=[
  {img:'s1.jpg',pos:'50% 30%',h:'Justice, live.',p:'The courts collapsed under a flood of violent crime. Now every trial is a livestream. Armed VeriCast drones broadcast the scene, millions of viewers vote GUILTY or NOT GUILTY, and the sentence is carried out on air the moment consensus locks.'},
  {img:'s2.jpg',pos:'50% 25%',h:'Clause 404: the Hold',p:'To stop wrongful executions, licensed Independent Justice Auditors can freeze any live broadcast to investigate the scene and cross-examine witnesses. You’re a Tier 1 rookie with a badge and something to prove.'},
- {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Rhee is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
+ {img:'office.jpg',pos:'50% 55%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Rhee is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
 function intro(){go('pro')}
 
 /* ---------------- scenes ---------------- */
@@ -660,38 +682,33 @@ const HS={ext:{
 function copPick(id){if(id!=='badge'){sfx.bad();return say([['cop','What am I supposed to do with that? Step back.','a'],['think','That won’t convince him. I need something that proves who I am.']])}
  objection(()=>say([['cop','An Auditor?! My apologies, I didn’t recognize you.','s'],()=>{S.f.badge=1;hudUpd()},['cop','The scene is yours. Chief Miller is running the studio upstairs.','h'],['cop','If you want to talk to anyone down here, go ahead.','n']],hudUpd),'PRESENT!')}
 
-const CS='<defs><linearGradient id="csf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e12" stop-opacity="0"/><stop offset=".35" stop-color="#140e12"/></linearGradient></defs><image href="img/crime.jpg" width="1512" height="2180"/><rect y="2120" width="1512" height="568" fill="url(#csf)"/>';
-function studioSVG(){const e=S.ev;return `<svg viewBox="0 0 1512 2688" preserveAspectRatio="xMidYMid slice">${CS}
- ${e.trophy!==1?ring(990,1400,90):''}${!('wine' in e)?ring(1290,1610,70):''}${!('desk' in e)?ring(330,1590,46):''}${!('wound' in e)?ring(660,1300,80):''}${e.knife!==1?ring(160,2090,70):''}${e.script!==1?ring(1460,1330,56):''}
- ${hit('city','<rect x="1200" y="430" width="312" height="440"/>','Window')}${hit('desk2','<rect x="1080" y="880" width="432" height="250"/>','Second desk')}${hit('cops','<rect x="760" y="680" width="300" height="400"/>','Officers at the cabinet')}${hit('cams','<rect x="20" y="690" width="170" height="150"/>','Broadcast camera')}${hit('cams','<rect x="1030" y="680" width="190" height="130"/>','Broadcast camera')}${hit('chair','<rect x="670" y="960" width="260" height="230"/>','Armchair')}${hit('cup','<circle cx="540" cy="1090" r="45"/>','Coffee cup')}
- ${hit('miller','<rect x="170" y="560" width="350" height="560"/>','Chief Miller')}${hit('trophy','<rect x="700" y="1170" width="700" height="430"/>','Scales of Justice trophy')}${hit('wine','<rect x="1090" y="1480" width="400" height="250"/>','Wine bottle')}
- ${hit('body','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}${hit('desk','<circle cx="330" cy="1590" r="70"/>','Desk corner')}${hit('knife','<rect x="30" y="2000" width="260" height="170"/>','Utility knife')}${hit('script','<rect x="1390" y="1250" width="122" height="150"/>','Papers on the desk')}</svg>`}
+function studioSVG(){const e=S.ev;return `<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/office.jpg" width="756" height="1344"/>
+ ${hit('city','<rect x="0" y="190" width="90" height="250"/>','Window')}${hit('city','<rect x="600" y="200" width="156" height="240"/>','Window')}${hit('desk2','<rect x="540" y="440" width="216" height="140"/>','Second desk')}${hit('chair','<rect x="335" y="480" width="130" height="125"/>','Armchair')}${hit('cops','<rect x="385" y="335" width="150" height="215"/>','Officers at the filing cabinet')}
+ ${hit('miller','<rect x="95" y="280" width="235" height="330"/>','Chief Miller')}${hit('cup','<circle cx="275" cy="548" r="22"/>','Coffee cup')}${hit('trophy','<rect x="355" y="590" width="350" height="215"/>','Scales of Justice trophy')}${hit('papers','<rect x="705" y="610" width="51" height="80"/>','Papers on the desk')}
+ ${hit('body','<rect x="240" y="610" width="170" height="125"/>','Victor’s body')}${hit('glasses','<rect x="210" y="738" width="132" height="80"/>','Wine glass')}${hit('glasses','<rect x="338" y="805" width="145" height="82"/>','Wine glass')}${hit('wine','<rect x="548" y="742" width="200" height="125"/>','Wine bottle')}${hit('knife','<rect x="15" y="1005" width="130" height="80"/>','Utility knife')}</svg>`}
 function studio(){ui(1);stage.innerHTML=studioSVG();hudUpd();
- if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Rhee’s office-studio, 40th floor. He lies where he fell. Two officers are going through his filing cabinet. The door was locked from the inside.'],['miller','Chief Sarah Miller. So you’re the rookie who froze my broadcast.','h'],gotPr('miller'),['miller','Locked room. One body. One man holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
-const insp=id=>r=>{open3d(id,n=>{if(n)Q=REV[id].concat(Q);r()});return 'wait'};
+ if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Rhee’s office, 40th floor. He lies where he fell. Two officers are going through his filing cabinet.'],['miller','Chief Sarah Miller. So you’re the rookie who froze my broadcast.','h'],gotPr('miller'),['miller','One body. One man covered in his blood, holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
 HS.studio={
- trophy(){const e=S.ev;if(e.trophy===1)return say([['miller','Wine and blood on an 8 cm spire. I keep staring at it.','w']]);
-  if('trophy' in e)return say([['miller','Still admiring Victor’s trophy?','h'],['you','Just thinking.'],...(S.f.deduced?[['think','If the knife didn’t do it... I should take a much closer look at this trophy in my Case Files.']]:[['miller','Think faster. The clock’s running.','n']])]);
-  say([['miller','Careful with that. Victor’s “Scales of Justice” award.','n'],['miller','VeriCast hands one out every year to the Arbiter with the best ratings.','h'],['you','Justice, judged by ratings.'],['miller','Don’t start, Auditor. It got knocked over in the fight.','a'],['miller','And watch that spire on top. It’s sharp enough to take an eye out.','n'],['you','It’s soaked in wine, too.'],gotEv('trophy')],checkTrial)},
+ trophy(){if('trophy' in S.ev)return say([['miller','Still admiring Victor’s trophy?','h'],['you','Just thinking.'],['miller','Think faster. The clock’s running.','n']]);
+  say([['miller','Careful with that. Victor’s “Scales of Justice” award.','n'],['miller','VeriCast hands one out every year to the Arbiter with the best ratings.','h'],['you','Justice, judged by ratings.'],['miller','Don’t start, Auditor. It got knocked over in the fight.','a'],['miller','And watch that spire on top. It’s sharp enough to take an eye out.','n'],['you','It’s drenched in wine.'],['miller','Half the bottle ended up on it.','n'],gotEv('trophy')],checkTrial)},
  wine(){if('wine' in S.ev)return say([['miller','Still mourning that bottle, Auditor?','h'],['you','...A little.'],['miller','Yeah. Me too.','w']]);
-  say([['miller','You a wine connoisseur, Auditor?','h'],['you','...I don’t think so.'],['miller','Yeah. Figured.','n'],['miller','If you were, you’d have already realized this is one hell of an expensive bottle of wine.','n'],['miller','What a waste.','w'],['you','It spilled right over the trophy.'],['miller','Fights get messy. Write it down if it makes you feel thorough.','h'],gotEv('wine')],checkTrial)},
- desk(){if('desk' in S.ev)return say([['miller','Cole’s blood on the desk corner. So he hit his head. Doesn’t make him innocent.','a'],['you','Doesn’t make him guilty either.'],['miller','Hm.','n']]);
-  say([['miller','Spotted something on that corner?','n'],['you','A smear. Blood, maybe.'],['miller','Probably Victor’s. Field kit, thirty seconds.','n'],['nar','The scanner beeps.'],['miller','...It’s not Victor’s. It’s Cole’s blood.','s'],['you','So Cole hit his head here. Hard enough to bleed. Maybe hard enough to black out.'],['miller','Or Victor gave him one hell of a shove. Either way, it goes in the file.','a'],gotEv('desk')],checkTrial)},
+  say([['miller','You a wine connoisseur, Auditor?','h'],['you','...I don’t think so.'],['miller','Yeah. Figured.','n'],['miller','If you were, you’d have already realized this is one hell of an expensive bottle of wine.','n'],['miller','What a waste.','w'],gotEv('wine')],checkTrial)},
+ glasses(){if('glasses' in S.ev)return say([['miller','Two glasses. Still two glasses.','h']]);
+  say([['you','Two wine glasses.'],['miller','Both used. Victor and his guest had a drink before things went south.','n'],['you','A friendly drink with the man you’re about to fight?'],['miller','People are strange, Auditor.','h'],gotEv('glasses')],checkTrial)},
+ knife(){if('knife' in S.ev)return say([['miller','Same knife. Still Cole’s prints.','n']]);
+  say([['miller','And there’s your murder weapon. Utility knife, on the floor by the desk.','h'],['you','A utility knife? For a murder?'],['miller','Cole’s prints are all over the handle, and it’s covered in blood. A weapon doesn’t have to be fancy, Auditor.','a'],['think','There’s a lock stop on the slider. The blade only comes out about 3 cm. Odd choice for a murder weapon.'],gotEv('knife')],checkTrial)},
+ papers(){say([['you','Papers on the desk.'],['miller','Broadcast notes and fan mail. My officers already went through them. Nothing useful.','n']])},
+ cops(){if('medical' in S.ev)return say([['you','Anything else in the cabinet?'],['miller','They’re still cataloguing. Nothing new yet.','n']]);
+  say([['you','Your officers look busy.'],['miller','They’re going through Victor’s filing cabinet. Let’s see what they’ve got.','n'],['nar','One of the officers hands Miller two folders.'],['miller','Medical records. Victor Rhee... stage IV cancer. Weeks to live.','s'],['you','He was dying?'],['miller','And he still never missed a broadcast. Huh.','w'],gotEv('medical'),
+   ['miller','And this one... a VeriCast execution report. Pages and pages of names.','n'],['miller','Every sentence carried out in his trials over the years, by the look of it.','n'],['you','That’s a lot of names.'],['miller','It’s a lot of trials. Take it if you want. Archive paperwork.','h'],gotEv('exec')],checkTrial)},
  body(){if(S.f.bodyIn)return say([['miller','Back to Victor?','n'],['you','I want another look.']],()=>go('body'));S.f.bodyIn=1;
-  say([['miller','Victor Rhee. Chief Arbiter, VeriCast’s golden boy.','n'],gotPr('victor'),['miller','The coroner hasn’t moved him yet.','n'],['you','Mind if I take a closer look?'],['miller','Look all you want. Don’t touch him.','a']],()=>go('body'))},
- knife(){if('knife' in S.ev)return say([['miller','Same knife. Still Cole’s prints.','n'],['you','Still a 3 cm blade.'],['miller','...Noted.','w']]);
-  say([['miller','And there’s your murder weapon. Utility knife, on the floor by marker two.','h'],['you','A utility knife? For a murder?'],['miller','Cole’s prints are all over the handle. A weapon doesn’t have to be fancy, Auditor.','a'],['think','There’s a lock stop on the slider. The blade only comes out about 3 cm. Odd choice for a murder weapon.'],gotEv('knife')],checkTrial)},
- script(){if('script' in S.ev)return say([['miller','His script again?','n'],...(S.f.deduced&&S.ev.script!==1?[['think','Maybe there’s more to it than the front page...']]:[['you','Just checking.']])]);
-  say([['you','Papers on the desk.'],['miller','Victor’s script for tonight’s 21:30 broadcast. Cues, talking points, his big closing line.','n'],['you','He was planning to go on air tonight?'],['miller','Every night. The man never missed a show.','h'],gotEv('script')],checkTrial)},
- cams(){say([['you','Cameras everywhere.'],['miller','Victor’s office doubled as his studio. He liked to say a judge should never be off camera.','n'],['you','Were they recording tonight?'],['miller','All powered down. Nothing on the drives. Convenient, huh?','a']])},
- cops(){say([['you','Your officers?'],['miller','They’re cataloguing Victor’s files. Don’t touch anything they haven’t bagged.','a'],['you','Wouldn’t dream of it.'],['miller','Sure you wouldn’t.','h']])},
+  say([['miller','Victor Rhee. Chief Arbiter, VeriCast’s golden boy.','n'],gotPr('victor'),['miller','The coroner hasn’t moved him yet.','n'],['you','Mind if I take a closer look?'],['miller','Look all you want. Gloves on.','a']],()=>go('body'))},
  city(){say([['you','Nice view.'],['miller','Forty floors up, with the whole city watching. Victor loved this view.','n'],['miller','Said it reminded him who his audience was.','w']])},
- desk2(){say([['you','Whose desk is this?'],['miller','Victor’s assistant. Went home at six. The laptop’s locked; our tech team’s on it.','n'],['you','Anything interesting on it?'],['miller','If there is, you’ll hear about it after I do.','h']])},
+ desk2(){say([['you','Whose desk is this?'],['miller','His assistant’s. The laptop’s locked; our tech team’s on it.','n'],['you','Anything interesting on it?'],['miller','If there is, you’ll hear about it after I do.','h']])},
  chair(){say([['you','Did anyone sit here tonight?'],['miller','Cushion’s untouched. Whatever happened tonight happened over by that desk.','n']])},
- cup(){say([['you','Cold coffee.'],['miller','Victor’s. Barely touched.','n'],['you','Working late?'],['miller','He always worked late. The man practically lived in this studio.','w']])}};
-function bodySVG(){const e=S.ev;return `<svg viewBox="440 880 600 1067" preserveAspectRatio="xMidYMid slice">${CS}
- ${!('wound' in e)?ring(690,1305,34):''}${hit('vic','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}${hit('wound','<circle cx="690" cy="1305" r="60"/>','Victor’s neck')}
- <text x="740" y="1700" text-anchor="middle" font-size="18" fill="#fffc">Close-up · Victor Rhee</text></svg><button class="back" data-hs="back">← Back to studio</button>`}
+ cup(){say([['you','Cold coffee.'],['miller','Victor’s. Barely touched.','n'],['you','Working late?'],['miller','He always worked late. The man practically lived in this office.','w']])}};
+function bodySVG(){return `<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/victim.jpg" width="756" height="1344"/>
+ ${hit('pool','<rect x="470" y="490" width="240" height="190"/>','Blood')}${hit('vic','<rect x="110" y="360" width="350" height="400"/>','Victor’s face')}${hit('pocket','<rect x="380" y="1030" width="350" height="250"/>','Breast pocket')}${hit('wound','<circle cx="482" cy="715" r="58"/>','Victor’s neck')}</svg><button class="back" data-hs="back">← Back to the office</button>`}
 const LIGHTS='<defs><radialGradient id="rg2"><stop offset="0" stop-color="#fff2f0"/><stop offset=".18" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#ff1a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient></defs><g style="mix-blend-mode:screen"><circle class="bcn" cx="529" cy="122" r="26" fill="url(#rg2)"/><circle class="bcn" cx="299" cy="190" r="24" fill="url(#rg2)" style="animation-delay:-1.1s"/><circle class="flk" cx="687" cy="876" r="22" fill="url(#rg2)"/><circle class="flk" cx="589" cy="1013" r="20" fill="url(#rg2)" style="animation-delay:-.7s"/></g>';
 function roofSVG(){return `<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/title.jpg" width="756" height="1344"/>${LIGHTS}
  ${hit('skyline','<rect x="0" y="380" width="756" height="660"/>','City skyline')}${hit('screen','<rect x="290" y="490" width="230" height="200"/>','VeriCast screen')}${hit('rdrone','<rect x="40" y="200" width="380" height="250"/>','Drone')}
@@ -704,7 +721,10 @@ function bodyScene(){ui(1);stage.innerHTML=bodySVG();hudUpd()}
 HS.body={
  wound(){if('wound' in S.ev)return say([['miller','8 cm deep, angled upward. I read the note too.','n'],['you','I know. I just keep coming back to it.']]);
   say([['you','The neck...'],['miller','Coroner’s preliminary: a single puncture wound. 8 centimeters deep.','n'],['miller','Angled sharply upward.','n'],['you','Upward? Cole is taller than Victor.'],['miller','People twist in a struggle. Don’t overthink it, Auditor.','a'],gotEv('wound')],checkTrial)},
- vic(){say([['you','Expensive suit.'],['miller','Tailored. He dressed for the camera, even on his last night.','n'],['you','Whatever killed him went in at the neck.'],['miller','Then look at the neck, Auditor.','a']])},
+ pocket(){if('pills' in S.ev)return say([['miller','Just his sleeping pills.','n']]);
+  say([['you','There’s something in his breast pocket.'],['miller','Go ahead. Carefully.','a'],['nar','A blister pack of sleeping pills. Several have already been popped out.'],['miller','Sleeping pills. The man ran a nightly broadcast; no surprise he needed help sleeping.','n'],gotEv('pills')],checkTrial)},
+ vic(){say([['you','He looks almost peaceful.'],['miller','Don’t let the face fool you. Victor Rhee was a shark.','a']])},
+ pool(){say([['think','He bled out right here. The blood pooled by his neck.']])},
  back(){go('studio')}};
 HS.studio.miller=()=>convo('miller');HS.body.miller=()=>convo('miller');
 // things worth a look that aren't evidence: the player's own thoughts
@@ -723,7 +743,7 @@ const TH={
  screen:()=>'“VERICAST // LIVE TRIAL.” The broadcast is on hold, but the gauge is still glowing.',
  skyline:()=>'The city glitters forty floors down. Millions of people out there are waiting for a verdict.'};
 const REV={
- trophy:[['miller','Wait. The tip of that spire... it isn’t just wine. There’s clotted blood under it.','s'],['you','And that spire is about 8 cm long.'],['miller','...Same depth as the wound. Huh.','w']],
+ trophy:[['you','Wine all over it... but the tip of the spire is a darker red. Clotted blood.'],['think','And that spire is about 8 cm long.']],
  knife:[['you','There’s a lock stop on the slider track. The blade can’t extend past 3 cm.'],['miller','And the wound is 8 cm deep. That doesn’t add up.','s'],['miller','I’m not putting that in my report yet.','a']],
  script:[['you','There’s something on the back. A medical slip: terminal diagnosis. Weeks to live.'],['you','And a hand-drawn diagram. A spike, a neck, an upward angle.'],['miller','He drew it out. Like a plan.','s']]};
 const DEDF={present:1,noCancel:1,prompt:'Miller says the utility knife is the murder weapon. Present the evidence that proves it couldn’t be.',onPick:dedPick};
@@ -731,8 +751,7 @@ function deduce(){say([['miller','So: an autopsy note, and a knife with Cole’s
 function dedPick(id){if(id!=='wound'){sfx.bad();return say([['miller','And how exactly does that prove anything?','a'],['think','Not that. How deep did the weapon actually go?']],()=>openFiles(DEDF))}
  objection(()=>say([['you','The autopsy says the wound is 8 centimeters deep.'],['you','This knife’s lock stop only lets the blade out 3 centimeters. It could never reach that deep.'],['miller','...!','s','shake'],['miller','Then the knife isn’t the murder weapon. So what is?','w'],['think','The real weapon has to be somewhere in this room. I need to look at everything again, much more closely.'],()=>{S.f.deduced=1;hudUpd()}],checkTrial))}
 function checkTrial(){hudUpd();if(S.f.siren)return;
- if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
- if(ITEMS.some(k=>!(k in S.ev))||!S.f.deduced)return;
+ if(ITEMS.some(k=>!(k in S.ev)))return;
  if(!('lena' in S.ev)){if((S.scene==='studio'||S.scene==='body')&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena Seymour. She went up to the roof for some air. Go take her statement.','n'],()=>unlockRoof()])}return}
  S.f.siren=1;say([S.scene!=='studio'&&S.scene!=='body'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and the witness is on record. We’re out of time.','w'],['nar','A siren wails across the city. The investigation delay is over.']],siren)}
 function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen){S.ts='open';go('trial')}},3200)}
@@ -746,7 +765,7 @@ const cancel={label:'Never mind.',cls:'end',fn:()=>{busy.d=0}};
 // INSPECT: switch to a magnifying-glass lens. Nothing is revealed; the player looks for themselves
 const lensOff=()=>stage.classList.remove('lens');
 stage.addEventListener('click',()=>{if(stage.classList.contains('lens'))setTimeout(lensOff,0)},true);
-const PLACES=[['roof','Rooftop','VeriCast HQ · roof terrace','url(img/title.jpg) 50% 85%/cover'],['ext','Outside VeriCast HQ','VeriCast HQ · street level','url(img/ext.jpg) 50% 52%/cover'],['studio','Victor’s studio','40th floor · crime scene','url(img/crime.jpg) 55% 58%/cover']];
+const PLACES=[['roof','Rooftop','VeriCast HQ · roof terrace','url(img/title.jpg) 50% 85%/cover'],['ext','Outside VeriCast HQ','VeriCast HQ · street level','url(img/ext.jpg) 50% 52%/cover'],['studio','Victor’s studio','40th floor · crime scene','url(img/office.jpg) 50% 55%/cover']];
 $('#bmove').onclick=()=>{if($('#bmove').classList.contains('on')){sfx.click();$('#choices').classList.add('hide');$('#bmove').classList.remove('on');busy.d=0;return}if(busy.d||busy.m)return;sfx.click();
  if(!S.f.move){toast(S.f.badge?'Talk to Cole first to unlock MOVE':'Talk to the officer first');return}pulse('#bmove',0);
  const here=S.scene==='body'?'studio':S.scene;
@@ -824,14 +843,14 @@ function scriptBack(c,w,h){const on=S.ev.script===1;c.fillStyle='#f3ead3';c.fill
 const BR='#c9a052',BR2='#a8803c',WINE='#8a1426',CLOT='#3a080b';
 const MESH={
  trophy:()=>{const S16=16;
-  const spireCol=(i,j)=>i<6?(i===5&&j%3===0?WINE:BR):i===6?(j%4===1?CLOT:WINE):i===7?(j%2?CLOT:'#6a0f1c'):'#4a0a10';
+  const spireCol=(i,j)=>i<5?((i+j)%2===0?WINE:BR):i<7?(j%5===2?BR:WINE):i===7?(j%3===1?'#5a0610':'#3d0408'):'#2c0205';
   const spire=lathe([[0,16.4],[.55,16.4],[.7,16.8],[.5,17.3],[.5,17.9],[.72,18.2],[.52,19.4],[.38,20.5],[.24,21.5],[.11,22.3],[0,22.9]],S16,spireCol);
-  spire.forEach(f=>{if(f.ring>=6){f.clue=1;f.label='Spire tip'}else f.label=f.ring===5?'Spire · splashed with wine':'Brass finial'});
-  const pan=x=>tag(lathe([[0,8.4],[1.5,8.5],[2.4,8.9],[2.75,9.5],[2.35,9.45],[0,9.15]],S16,i=>i>=3?BR2:BR,[x,0]),'Brass pan · nothing unusual');
+  spire.forEach(f=>{if(f.ring>=7){f.clue=1;f.label='Spire tip'}else f.label=f.ring>=5?'Spire · drenched in wine':'Brass finial · splashed with wine'});
+  const pan=x=>tag(lathe([[0,8.4],[1.5,8.5],[2.4,8.9],[2.75,9.5],[2.35,9.45],[0,9.15]],S16,(i,j)=>(i*7+j*3)%3===0?WINE:i>=3?BR2:BR,[x,0]),'Brass pan · splashed with wine');
   const chains=[-7.2,7.2].flatMap(x=>[90,210,330].flatMap(a=>{const r=a*Math.PI/180;return beam([x,15.5,0],[x+2.5*Math.cos(r),9.5,2.5*Math.sin(r)],.06,'#8a6a2c')}));
   const bar=[[0,15.9],[3.6,16.2],[6.6,16],[7.4,15.5]];const arm=s=>bar.slice(1).flatMap((p,i)=>beam([s*bar[i][0],bar[i][1],0],[s*p[0],p[1],0],.22,BR));
   return mk([...tag(box([-5.2,0,-4],[5.2,.8,4],'#5e331c'),'Wooden base'),...tag(box([-4,.8,-3],[4,4.2,3],'#7d4a2a',{pz:{w:320,h:136,draw:plaque}}),'Wooden base · engraved plaque'),
-   ...tag(lathe([[0,4.2],[2.6,4.2],[2.6,4.6],[1.7,5.1],[1,5.9],[.75,7.2],[1.05,8],[.7,8.8],[.6,10.5],[.85,12],[.6,13.4],[.9,14],[.9,14.8],[0,14.8]],14,BR),'Brass column · nothing unusual'),
+   ...tag(lathe([[0,4.2],[2.6,4.2],[2.6,4.6],[1.7,5.1],[1,5.9],[.75,7.2],[1.05,8],[.7,8.8],[.6,10.5],[.85,12],[.6,13.4],[.9,14],[.9,14.8],[0,14.8]],14,(i,j)=>(i*5+j*2)%3===0?WINE:BR),'Brass column · wine stains'),
    ...tag(box([-.75,14.8,-.65],[.75,16.4,.65],BR2),'Pivot · nothing unusual'),...tag([...arm(1),...arm(-1)],'Crossbar · nothing unusual'),...tag(chains,'Chain · intact'),...pan(-7.2),...pan(7.2),...spire])},
  knife:()=>{const body=tag(box([-8,-1.3,-.9],[4.5,1.3,.9],'#f2b21b',{pz:{w:500,h:104,draw:kSide(0)},nz:{w:500,h:104,draw:kSide(1)},py:{w:500,h:72,draw:kTrack}}),'Yellow handle · Cole’s prints');
   body.filter(f=>f.id==='py').forEach(f=>{f.label='Slider track · lock stop at 3 cm'});
@@ -840,8 +859,8 @@ const MESH={
    ...tag(box([-2.6,1.3,-.5],[-.6,1.95,.5],'#1c1c1c'),'Slider'),...tag(box([3.4,1.3,-.35],[4,1.7,.35],'#c0101e'),'Lock stop · blade max 3 cm'),...tag(box([-7.4,-.4,-1.12],[-1.6,.7,-.9],'#b9bec5'),'Belt clip')])},
  script:()=>mk(box([-4.2,-6,-.04],[4.2,6,.04],'#efe6cf',{pz:{w:336,h:480,draw:scriptFront},nz:{w:336,h:480,draw:scriptBack}}).map(f=>(f.label=f.id==='nz'?'Back of the page':f.id==='pz'?'Broadcast notes · nothing unusual':'Paper edge',f.id==='nz'&&(f.clue=1),f)))};
 const INIT={knife:[.45,.55],trophy:[.5,.15],script:[.3,.08]};
-const H3={knife:'Drag to rotate, pinch or + to zoom. Tap any part to look closer.',trophy:'Drag to rotate, pinch or + to zoom. Tap the spot that doesn’t look right.',script:'Drag sideways to flip the page, then tap anything important.'};
-const FOUND={knife:'Evidence updated: a lock stop on the slider track halts the blade at 3 cm. The wound is 8 cm deep.',trophy:'Evidence updated: the spire tip is coated in red wine, and under the wine there’s clotted blood.',script:'Evidence updated: terminal diagnosis + a diagram of the spire entering a neck at an upward angle.'};
+const H3={knife:'Drag to rotate, pinch or + to zoom. Tap any part to look closer.',trophy:'Drag to rotate, pinch or + to zoom. Wine is everywhere... tap the spot that looks different.',script:'Drag sideways to flip the page, then tap anything important.'};
+const FOUND={knife:'Evidence updated: a lock stop on the slider track halts the blade at 3 cm. The wound is 8 cm deep.',trophy:'Evidence updated: wine is splashed all over the trophy, but the tip of the spire is a darker, clotted red. Blood.',script:'Evidence updated: terminal diagnosis + a diagram of the spire entering a neck at an upward angle.'};
 let M3=null,drawn=[];const cv=$('#cv'),ctx=cv.getContext('2d'),PT=new Map();let pinch0=1,z0=1,dpr=1,down=null;
 function open3d(id,after){busy.m=1;$('#m3').classList.remove('hide');$('#m3t').textContent=EV[id].n;$('#m3h').textContent=H3[id];const was=S.ev[id]===1;$('#found').textContent=FOUND[id];$('#found').classList.toggle('hide',!was);$('#tapn').classList.add('hide');
  M3={id,mesh:MESH[id](),yaw:INIT[id][0],pitch:INIT[id][1],zoom:1,auto:!was,after,was,t:performance.now(),marks:[]};resize3();zl();cancelAnimationFrame(M3.raf);loop3()}
@@ -897,9 +916,9 @@ function gaugeTo(v){const a=S.g,t0=performance.now();S.g=v;$('#gG').style.width=
 function gaugeSet(v){S.g=v;const g=$('#gG');g.style.transition='none';g.style.width=v+'%';void g.offsetWidth;g.style.transition='';$('#gGl').textContent=`GUILTY ${v}%`;$('#gNl').textContent=`NOT GUILTY ${100-v}%`}
 let tWho='';
 function holo(m='n'){$('#holo').innerHTML='<b>PRESIDING ARBITER · LIVE</b>'+sprImg('arb',m,.13)}
-function setTpor(w,m){if(!w||w==='you'||w==='nar'||w==='think')return;const t=$('#tpor'),h=$('#holo');
+function setTpor(w,m){if(!w||w==='nar'||w==='think')return;const t=$('#tpor'),h=$('#holo');
  if(w==='arb'){holo(m);h.classList.add('speak');t.classList.add('out');$('#tlab').innerHTML=`<span>${LAB.arb}</span>`;tWho='arb';return}
- h.classList.remove('speak');t.innerHTML=por(w,m);if(tWho!==w){t.classList.add('out');void t.offsetWidth}t.classList.remove('out');tWho=w;$('#tlab').innerHTML=LAB[w]?`<span>${LAB[w]}</span>`:''}
+ h.classList.remove('speak');t.innerHTML=por(w,m);if(tWho!==w){t.classList.add('out');void t.offsetWidth}t.classList.remove('out');tWho=w;const lb=w==='you'?'Auditor · '+(S.name||'You'):LAB[w];$('#tlab').innerHTML=lb?`<span></span>`:'';if(lb)$('#tlab span').textContent=lb}
 
 /* credibility: 5 lives */
 function livesUI(hit){$('#lives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<S.lives?'':'gone'}${hit&&i===S.lives?' hit':''}"></i>`).join('')}
@@ -912,33 +931,34 @@ $('#gtitle').onclick=()=>{sfx.click();$('#gover').classList.add('hide');resetUI(
 
 /* testimonies */
 const TT={
- t1:{who:'lena',title:'Lena Seymour · What I saw',press:0,
-  intro:[['arb','The witness may testify. Tell the court what you saw.','n'],['lena','Y-yes, Your Honor.','w'],['think','If any statement contradicts my evidence, I can PRESENT it.']],
-  st:[{t:'I was in the control room next door, watching through the glass.'},
-      {t:'Victor and Cole were arguing over a folder. Victor shoved him.'},
-      {t:'They went down behind the desk, and Cole stabbed Victor in the neck with that knife!',key:['knife','wound']},
-      {t:'When I unlocked the door, he was still holding it. I’ll never forget it.'}]},
- t2:{who:'lena',title:'Lena Seymour · After the fight',press:1,
-  intro:[['arb','The witness will testify again. Tell the court what happened after the fight.','n'],['lena','...Yes, Your Honor.','w'],['think','Her story still feels too clean. This time I can PRESS her on each statement and dig for details.']],
-  st:[{id:'a',t:'They both fell behind the desk. I lost sight of them.',press:[['you','You lost sight of them completely?'],['lena','The big chair was in the way. But I know what I saw next!','a'],['you','And what was that?'],['lena','Cole got right back up! I saw his head over the desk. He was never knocked out!','a']],add:{id:'a2',t:'Cole got right back up. I saw him. He was never knocked out!',key:['desk']}},
-      {id:'b',t:'Then it went quiet for a while.',press:[['you','How long is “a while”?'],['lena','A minute? Five? I... I was frozen. I don’t know.','w']]},
-      {id:'c',t:'When I unlocked the door, Cole was kneeling over Victor with the knife.',press:[['you','Did he say anything to you?'],['lena','No. He just looked at me. Dazed, like he didn’t know where he was.','w'],['think','Dazed... Interesting.']]}]}};
+ t1:{who:'miller',title:'Chief Miller · The facts of the case',press:0,
+  intro:[['arb','Very well. Chief Miller, testify to the facts of the case.','n'],['miller','Gladly.','h'],['think','If any statement contradicts my evidence, I can PRESENT it.']],
+  st:[{t:'At 21:15, the victim’s assistant called the police. We arrived and began the broadcast.'},
+      {t:'Victor Rhee was dead on the floor of his office. A single stab wound to the neck.'},
+      {t:'The defendant was kneeling over him, covered in his blood.'},
+      {t:'The murder weapon is this utility knife. It has Cole Shaw’s fingerprints all over it.',key:['wound']},
+      {t:'An ex-FBI agent with a blade. It doesn’t get simpler than that.'}]},
+ t2:{who:'lena',title:'Lena Seymour · That night',press:1,
+  intro:[['arb','Witness, state your name and occupation.','n'],['lena','Lena Seymour. I’m... I was Mr. Rhee’s personal assistant.','w'],['arb','Tell the court what happened tonight.','n'],['think','Her story is too smooth. This time I can PRESS her on each statement and dig for details.']],
+  st:[{id:'a',t:'I’ve been staying late at the office recently. Mr. Rhee’s health hasn’t been good, so he needed more help.',press:[['you','What kind of help, exactly?','n'],['lena','For example... he hasn’t been able to sleep lately. Stress from work, I think. So he’s been taking sleeping pills.','w'],['lena','He often just sleeps at the office. There’s a bedroom right next door. He’s so devoted to his work.','n'],['you','Who prepares those pills?','n'],['lena','I do. I mix them into his drink while he works.','n'],['lena','They dissolve instantly in any liquid. About ten minutes later, you sleep like the dead. He’s been taking them every night for weeks.','w'],r=>{if(S.ev.pills===1)return;updEv('pills',r);return 'wait'}]},
+      {id:'b',t:'At nine, Mr. Shaw arrived. Mr. Rhee asked me to bring a bottle of his best wine for his guest.',press:[['you','His best wine? For the man investigating him?','n'],['lena','I thought it was strange too. He never opens that bottle for anyone.','w']]},
+      {id:'c',t:'Mr. Rhee poured two glasses himself. Then he told me I could go.',press:[['you','Did they both drink?','n'],['lena','Mr. Shaw seemed wary. So Mr. Rhee drank first, right in front of me. Then Mr. Shaw drank too.','n'],['lena','Only after that did he send me out. As if he wanted me to see it.','w']]},
+      {id:'d',t:'From the next room, I saw them argue through the glass. Then Mr. Shaw attacked him.',press:[['you','Could you hear what they said?','n'],['lena','No, the glass is soundproof. But Mr. Shaw’s face... Something Mr. Rhee said made him furious.','w']]},
+      {id:'e',t:'Mr. Shaw fought like a soldier. He was wide awake and completely in control!',key:['pills'],needUpd:'pills',press:[['you','Completely in control? You’re sure?','n'],['lena','He used to be FBI! He knew exactly what he was doing.','a']]}]}};
 const stList=T=>{const o=[];T.st.forEach(s=>{o.push(s);if(s.add&&S.ins.includes(s.add.id))o.push({...s.add,isNew:1})});return o};
 const WIN={
- t1:[['you','Your Honor, put the knife and the autopsy report side by side.'],['you','The wound in Victor’s neck is 8 centimeters deep. This knife’s lock stop only lets the blade out 3 centimeters.'],['you','Whatever killed Victor Rhee, it was NOT this knife!'],['lena','B-but I saw...!','s'],['lena','...No. They were behind the desk. I never saw the stab. I just assumed.','w'],['miller','Tch...!','a'],['arb','Order! If the knife was not the weapon, then this court must ask one question.','a'],['arb','Where is the real murder weapon?','n']],
- t2:[['you','Then explain this. There’s blood on the sharp corner of Victor’s desk.'],['you','The lab matched it to Cole. Not Victor. Cole.'],['you','When Victor shoved him, Cole hit his head on that corner and was knocked out cold, behind the chair, where you couldn’t see!'],['lena','I... It did go quiet. For minutes. I never actually saw him get up.','s'],['lena','I’m sorry. I only saw what I expected to see.','w'],r=>{gaugeTo(35);chatMood('d');sfx.ding()},
-   ['miller','Fine! Cole was unconscious. Then who drove Victor onto that spire? There was nobody else in that room!','a'],['arb','Auditor. Can you prove who used the weapon?','a']]};
+ t1:[['you','Your Honor, the autopsy report.','a'],['you','The wound in Victor’s neck is 8 centimeters deep, angled sharply upward.','n'],['you','This knife has a lock stop. Its blade can only come out 3 centimeters. It could never make that wound!','a'],['miller','...!','s','shake'],['arb','The court notes the discrepancy. The knife cannot be the murder weapon.','w'],()=>{S.f.deduced=1},['arb','Then this court must ask: where is the real murder weapon?','a']],
+ t2:[['you','Wide awake? I don’t think so.','a'],['you','These sleeping pills were in Victor’s breast pocket. Several are missing.','n'],['you','They dissolve instantly in any drink, and about ten minutes later you’re out cold. The witness told us so herself.','n'],['you','The fight broke out about ten minutes after the wine was poured. Cole wasn’t in control. He was falling asleep on his feet!','a'],['lena','N-no... the wine?','s'],['cole','...That’s why everything went black.','s'],r=>{gaugeTo(55);chatMood('d');sfx.ding()},
+   ['miller','Objection! Pills in a dead man’s pocket prove nothing. Who says anyone drank them?','a'],['arb','Auditor. Can you prove that both men drank that wine?','a']]};
 function trialSetup(){$('#trial').classList.remove('hide');gaugeSet(S.g);livesUI();startChat();holo('n');tWho='';$('#tpor').classList.add('out')}
 function trial(){trialSetup();chatMood(S.g<80?'d':'g');runStage(S.ts||'open')}
-function runStage(k){S.ts=k;({open:trialOpen,t1:()=>testi('t1'),logic:logicStage,weapon:weaponStage,t2:()=>testi('t2'),who:whoStage})[k]()}
+function runStage(k){S.ts=k;({open:trialOpen,t1:()=>testi('t1'),logic:logicStage,weapon:weaponStage,t2:()=>testi('t2'),glass:glassStage,logic2:logic2Stage,who:whoStage,motive:motiveStage})[k]()}
 function trialOpen(){say([['nar','The hold is over. Outside VeriCast HQ, the drones descend, and the street becomes a courtroom.'],['arb','Court is now in session. This is the VeriCast trial of Cole Shaw, for the murder of Chief Arbiter Victor Rhee.','h'],['cole','...','w'],
- ['arb','Is the prosecution ready?','n'],['miller','The prosecution is ready, Your Honor.','h'],['arb','And the Auditor?','n'],['you','The Auditor is ready, Your Honor.'],
- ['arb','Chief Miller. Summarize the case for the citizens.','n'],['miller','At 21:15, the victim, Victor Rhee, was found dead in his studio on the 40th floor. The door was locked from the inside.','n'],
- ['miller','Cause of death: a single stab wound to the neck. The defendant, Cole Shaw, was found kneeling over the body, holding a utility knife with his fingerprints on it.','n'],['miller','Open and shut. The prosecution calls the witness who found them.','h'],
- ['arb','Very well. Witness, state your name and occupation.','n'],['lena','Lena Seymour. I direct VeriCast’s broadcasts. I... I saw it happen.','w']],()=>runStage('t1'))}
+ ['arb','Is the prosecution ready?','n'],['miller','The prosecution is ready, Your Honor.','h'],['arb','And the Auditor?','n'],['you','The Auditor is ready, Your Honor.','a'],
+ ['arb','Then the prosecution may call its first witness.','n'],['miller','The prosecution calls... itself. I was first on the scene, Your Honor.','h']],()=>runStage('t1'))}
 function testi(k){S.ts=k;S.ti=0;const T=TT[k];say(T.intro,()=>{banner(T.press?'CROSS-EXAMINATION':'TESTIMONY',T.title);const g0=gen;setTimeout(()=>{if(g0===gen)cx()},900)})}
 function cx(){S.mode='cx';busy.d=0;const T=TT[S.ts],L=stList(T),cur=L[S.ti];if(dlg.classList.contains('hide')){dlg.classList.remove('hide','in');void dlg.offsetWidth;dlg.classList.add('in')}
- $('#more').classList.add('hide');nm.textContent=PAL[T.who].nm;nm.style.background=PAL[T.who].c;nm.classList.remove('hide');$('#cxtag').classList.remove('hide');$('#cxtag').textContent=cur.isNew?'NEW STATEMENT':T.press?'CROSS-EXAMINATION':'TESTIMONY';
+ $('#more').classList.add('hide');nm.textContent=nameOf(T.who);nm.style.background=PAL[T.who].c;nm.classList.remove('hide');$('#cxtag').classList.remove('hide');$('#cxtag').textContent=cur.isNew?'NEW STATEMENT':T.press?'CROSS-EXAMINATION':'TESTIMONY';
  setTpor(T.who,'n');tx.className='cx'+(cur.isNew?' new':'');tx.textContent='“'+cur.t+'”';$('#cxnav').classList.remove('hide');$('#cxp').disabled=$('#cxn').disabled=false;$('#cxpos').textContent=`Statement ${S.ti+1} of ${L.length}`;
  $('#tbar').classList.remove('hide');$('#press').classList.toggle('hide',!T.press)}
 function cxStep(d){if(S.mode!=='cx'||busy.m)return;const n=stList(TT[S.ts]).length;S.ti=(S.ti+d+n)%n;sfx.click();cx()}
@@ -946,29 +966,54 @@ const leaveCx=()=>{S.mode='';$('#cxnav').classList.add('hide');$('#cxtag').class
 $('#obj').onclick=()=>{if(S.mode!=='cx'||busy.m)return;sfx.click();const cur=stList(TT[S.ts])[S.ti];openFiles({present:1,prompt:`Which evidence contradicts: “${cur.t}”`,onPick:presentPick})};
 $('#tfiles').onclick=()=>{if(filesOpen())return toggleFiles();if(S.mode!=='cx'||busy.m)return;sfx.click();openFiles({})};
 $('#press').onclick=()=>{if(S.mode!=='cx'||busy.m)return;const T=TT[S.ts],cur=stList(T)[S.ti];leaveCx();
- objection(()=>{const lines=cur.press||[['you','Are you absolutely sure about that?'],[T.who,'Yes! That’s exactly how it happened.','a']];
+ objection(()=>{const lines=cur.press||[['you','Are you absolutely sure about that?','n'],[T.who,'Yes! That’s exactly how it happened.','a']];
   say([...lines,...(cur.add&&!S.ins.includes(cur.add.id)?[()=>{S.ins.push(cur.add.id);S.ti=stList(T).findIndex(s=>s.id===cur.add.id);toast('Testimony updated');sfx.ding()},['arb','The witness will add that to her testimony.','n']]:[])],cx)},'HOLD IT!')};
 function presentPick(id){const T=TT[S.ts],cur=stList(T)[S.ti];leaveCx();
- objection(()=>{if(cur.key&&cur.key.includes(id)){chatMood('h');if(S.ts==='t1')return say(WIN.t1,()=>{gaugeTo(74);chatMood('d');runStage('logic')});return say(WIN.t2,()=>runStage('who'))}
-  say([['arb','That evidence has nothing to do with this statement, Auditor!','a'],[T.who,'...?','s'],pen],cx)})}
+ objection(()=>{const ok=cur.key&&cur.key.includes(id)&&(!cur.needUpd||S.ev[cur.needUpd]===1);
+  if(ok){chatMood('h');if(S.ts==='t1')return say(WIN.t1,()=>{gaugeTo(74);chatMood('d');runStage('logic')});return say(WIN.t2,()=>runStage('glass'))}
+  const hint=cur.key&&cur.key.includes(id)?[['think','Sleeping pills... but what do they actually do? Maybe the witness knows more.']]:[];
+  say([['arb',hint.length?'A packet of sleeping pills. And what, exactly, does that prove?':'That evidence has nothing to do with this statement, Auditor!','a'],[T.who,'...?','s'],...hint,pen],cx)})}
 
-/* logic: where is the real weapon? (Logic theme loops here) */
-function logicStage(){S.ts='logic';music('logic');say([['think','If the knife didn’t kill him... then where is the real weapon? Think!']],askLogic)}
+/* logic 1: where is the real weapon? (Logic theme loops) */
+function logicStage(){S.ts='logic';music('logic');say([['think','If the knife didn’t kill him... where is the real weapon? Think!'],['think','I can INSPECT my evidence up close in the Case Files now.']],askLogic)}
 function askLogic(){menu('Where is the real murder weapon?',[
- {label:'The killer got rid of it.',fn:()=>say([['you','The killer must have gotten rid of the real weapon!'],['miller','Got rid of it how? The door was locked from the inside, and Cole was found right there in the room!','a'],['lena','N-nobody left that studio. I was watching the door the whole time.','w'],['arb','The Auditor is grasping at smoke.','a'],pen],askLogic)},
- {label:'The killer is still holding it.',fn:()=>say([['you','The killer is still holding the real weapon!'],['miller','Cole was searched on the spot. All he had was that knife.','h'],['cole','...','w'],['arb','The court will not tolerate guesswork, Auditor!','a'],pen],askLogic)},
- {label:'It never left that room.',fn:()=>say([['you','The real weapon never left that locked room. It’s been sitting there in plain sight all along.'],['miller','...!','s'],['arb','Then show the court, Auditor. What is the true murder weapon?','a']],weaponStage)}],'logic')}
+ {label:'The killer got rid of it.',fn:()=>say([['you','The killer must have gotten rid of the real weapon!','a'],['miller','Got rid of it how? My officers were there within minutes. Nothing left that floor.','a'],['lena','N-nobody came out of that office. I was right next door.','w'],['arb','The Auditor is grasping at smoke.','a'],pen],askLogic)},
+ {label:'Cole hid it on himself.',fn:()=>say([['you','Cole is still hiding the real weapon!','a'],['miller','He was searched on the spot. All he had was blood on his hands and that knife.','h'],['cole','...','w'],['arb','The court will not tolerate guesswork, Auditor!','a'],pen],askLogic)},
+ {label:'It never left that room.',fn:()=>say([['you','The real weapon never left that office. It’s been sitting there in plain sight all along.','a'],['miller','...!','s'],['arb','Then show the court, Auditor. What is the true murder weapon?','a']],weaponStage)}],'logic')}
 function weaponStage(){S.ts='weapon';music('logic');openFiles({present:1,noCancel:1,prompt:'What is the true murder weapon?',onPick:weaponPick})}
 function weaponPick(id){busy.d=1;
- if(id==='trophy'&&S.ev.trophy===1){stopMusic(0);return tear(()=>say([['you','THIS is the true murder weapon!']],()=>shock(['miller','lena','arb','cole'],()=>{music('rev');
-  say([['you','Victor’s own trophy, the Scales of Justice. Its spire is 8 centimeters long. Exactly the depth of the wound.'],['you','It was knocked over and drenched in wine, so nobody looked twice. But under the wine on the tip, there’s blood. Clotted blood.'],r=>{gaugeTo(55);chatMood('d');sfx.ding()},
-   ['miller','So Cole drove Victor onto the spire instead!','a'],['arb','The weapon is established. The hand that used it is not.','w']],()=>{stopMusic(1800);runStage('t2')})})))}
- say([['arb',id==='trophy'?'A trophy soaked in wine? I see no blood, Auditor! Do not waste this court’s time!':'That is not a murder weapon! Do not test the patience of this court, Auditor!','a'],...(id==='trophy'?[['think','I need to show what’s really on that spire. I should INSPECT it in the Case Files first.']]:[]),pen],weaponStage)}
-/* who used it? */
-function whoStage(){S.ts='who';openFiles({present:1,noCancel:1,prompt:'Who used the trophy? Present your proof.',onPick:whoPick})}
+ if(id==='trophy'&&S.ev.trophy===1){stopMusic(0);return tear(()=>say([['you','THIS is the true murder weapon!','a']],()=>shock(['miller','lena','arb','cole'],()=>{music('rev');
+  say([['you','Victor’s own award, the Scales of Justice. Wine is splashed all over it... but the tip of its spire is a darker red. Clotted blood.','a'],['you','And that spire is about 8 centimeters long. Exactly the depth of the wound.','n'],r=>{gaugeTo(58);chatMood('d');sfx.ding()},
+   ['arb','The court accepts the trophy as the true murder weapon.','n'],['miller','Heh...','h'],['miller','This changes nothing.','h'],()=>stopMusic(900),['you','...What?','s'],
+   ['miller','So the weapon was the trophy, not the knife. Fine. Then Cole Shaw simply used the trophy.','a'],['miller','A trained ex-FBI agent with a brass spike in his hand. If anything, it makes it easier.','h'],r=>{gaugeTo(70);chatMood('g')},
+   ['you','...!','w'],['think','She’s right. I proved what killed him... not who did it.'],['arb','The prosecution may call its next witness.','n'],['miller','The prosecution calls Lena Seymour, the victim’s assistant.','n']],()=>runStage('t2'))})))}
+ say([['arb',id==='trophy'?'A trophy soaked in wine? I see no blood, Auditor! Do not waste this court’s time!':'That is not a murder weapon! Do not test the patience of this court, Auditor!','a'],...(id==='trophy'?[['think','Wine is everywhere on it. I need to find what’s really on that spire. I should INSPECT it first.']]:[]),pen],weaponStage)}
+
+/* both men drank */
+function glassStage(){S.ts='glass';openFiles({present:1,noCancel:1,prompt:'Prove that both men drank the wine.',onPick:glassPick})}
+function glassPick(id){busy.d=1;
+ if(id==='glasses')return objection(()=>say([['you','Two wine glasses, knocked over on Victor’s desk. Both used, both with traces of the same wine.','a'],['you','And the witness saw it with her own eyes: Victor drank first, then Cole.','n'],['lena','...Yes. I saw them both drink.','w'],['miller','Then Victor drank the drugged wine too! So why wasn’t HE the one asleep on the floor?','a']],()=>runStage('logic2')));
+ say([['arb',id==='wine'?'A bottle proves wine was poured, Auditor. Not who drank it!':'That proves nothing about who drank the wine!','a'],pen],glassStage)}
+/* logic 2: why was Victor still awake? */
+function logic2Stage(){S.ts='logic2';music('logic');say([['think','They both drank the same drugged wine. Cole collapsed. Victor didn’t. Why?']],askLogic2)}
+function askLogic2(){menu('Why was Victor still awake?',[
+ {label:'He only pretended to drink.',fn:()=>say([['you','Victor only pretended to drink!','a'],['lena','No... I watched him empty his glass. That’s why Mr. Shaw trusted it.','w'],['arb','The witness contradicts you, Auditor.','a'],pen],askLogic2)},
+ {label:'He took an antidote.',fn:()=>say([['you','Victor must have taken an antidote!','a'],['miller','We found no antidote. Nothing in that office but those pills.','h'],['arb','Evidence, Auditor. Not fairy tales.','a'],pen],askLogic2)},
+ {label:'His body was used to the pills.',fn:()=>{stopMusic(800);say([['you','Victor took those pills every night for weeks. His body was used to them.','a'],['you','The same dose that knocked Cole out cold would barely slow Victor down.','n'],['lena','He... he never even got drowsy on them anymore.','s'],r=>{gaugeTo(42);sfx.ding()},
+   ['arb','Then the victim drugged his own guest. But why?','w'],['miller','Fine! So Cole was drugged. A drugged man can still swing a trophy before he passes out!','a'],['arb','Auditor. Can you prove who drove that spire into the victim’s neck?','a']],()=>runStage('who'))}}],'logic')}
+/* who used the trophy, and why */
+function whoStage(){S.ts='who';openFiles({present:1,noCancel:1,prompt:'Who drove the spire into Victor’s neck? Present your proof.',onPick:whoPick})}
 function whoPick(id){busy.d=1;
- if(id==='script'&&S.ev.script===1)return objection(()=>{music('rev');chatMood('t');say([['you','Victor’s own script. Turn it over.'],['you','A terminal diagnosis, weeks to live. And a hand-drawn diagram: the spire, a neck, an upward angle. The same angle as the wound.'],['you','Victor Rhee planned his own death. He fell on that trophy, hid the blood under wine, and put a useless knife by Cole’s hand.'],['miller','He staged it... to frame Cole. Live, in front of millions.','s','shake'],['lena','No... Victor...','s'],r=>{gaugeTo(12);sfx.ding()},['arb','...Order. ORDER!','a'],['arb','The jury requires a complete account before the verdict can lock.','w'],['arb','Auditor: deliver your closing argument. Reconstruct the night, minute by minute.','n']],()=>{stopMusic(1500);go('close')})});
- say([['arb',id==='script'?'A broadcast script? Unless it says more than cues and catchphrases, it proves nothing!':'That proves nothing about who used the weapon, Auditor!','a'],...(id==='script'?[['think','Maybe there’s more to it than the front page... I should INSPECT it.']]:[]),pen],whoStage)}
+ if(id==='medical')return objection(()=>{music('rev');chatMood('t');say([['you','Victor Rhee’s own medical records, found in his filing cabinet tonight.','a'],['you','Stage IV cancer. He had weeks to live.','n'],['you','And the wound angles sharply upward. That’s not a blow from a man standing over him. That’s a man driving the spire up into his own neck.','a'],['miller','Suicide?! Then why all this? The wine, the pills, the fight?','s'],r=>{gaugeTo(28);sfx.ding()},['arb','The court requires a motive, Auditor. Why would a dying man frame a stranger?','a']],()=>runStage('motive'))});
+ say([['arb','That proves nothing about who used the weapon, Auditor!','a'],pen],whoStage)}
+function motiveStage(){S.ts='motive';openFiles({present:1,noCancel:1,prompt:'Why would a dying man frame Cole Shaw?',onPick:motivePick})}
+function motivePick(id){busy.d=1;
+ if(id==='exec')return objection(()=>{music('rev');say([['you','Because Cole Shaw is not a stranger.','a'],['you','This VeriCast execution report was in Victor’s files. Hundreds of names. One of them is Diana Shaw.','n'],['cole','Diana...','w'],['you','Cole’s wife. Executed live, three years ago, in a trial Victor Rhee presided over.','n'],
+  ['cole','He built his whole career that way. Fake witnesses, planted evidence, verdicts staged for the ratings. That’s what my files prove.','a'],
+  ['you','Victor knew Cole was investigating him. So he invited him here, drugged his wine, and told him exactly what he’d done to his wife.','a'],['you','Cole lost control, just as Victor planned. Ten minutes later he collapsed, and Victor drove his own trophy into his neck.','n'],
+  ['you','A dying man’s last broadcast: an ex-FBI agent murders the face of VeriCast on camera. The system looks stronger than ever, and the one man investigating it is executed live.','a'],
+  ['miller','He staged his own death... to frame Cole.','s','shake'],['lena','...','w'],r=>{gaugeTo(12);sfx.ding()},['arb','...Order. ORDER!','a'],['arb','The jury requires a complete account before the verdict can lock.','w'],['arb','Auditor: deliver your closing argument. Reconstruct the night, minute by minute.','n']],()=>{stopMusic(1500);go('close')})});
+ say([['arb','That gives no motive, Auditor!','a'],pen],motiveStage)}
 
 /* big moments */
 function tear(cb){const t=$('#tear');t.classList.remove('hide');t.style.animation='none';void t.offsetWidth;t.style.animation='';sfx.obj();shake();const g0=gen;setTimeout(()=>{t.classList.add('hide');if(g0===gen)cb()},1900)}
@@ -977,11 +1022,11 @@ function shock(list,cb){const s=$('#shock');s.innerHTML=list.map((w,i)=>`<div st
 
 /* ---------------- closing argument ---------------- */
 const PAN=[
- {id:'a',t:'21:00',hint:'An arrival. A door locked from inside.',cap:'Cole enters Victor’s locked studio',art:'<rect width="120" height="70" fill="#2a2140"/><rect x="48" y="8" width="34" height="58" fill="#5d6577"/><circle cx="76" cy="38" r="3" fill="#f4d35e"/><path d="M90 30 h14 v14 h-14Z" fill="#f4d35e"/><path d="M93 30 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="#f4d35e" stroke-width="2.5"/><circle cx="28" cy="26" r="7" fill="#c8946f"/><path d="M18 66 L20 36 H36 L38 66Z" fill="#5a4636"/>'},
- {id:'b',t:'21:11',hint:'A shove. A sharp corner. Darkness.',cap:'Victor shoves Cole; he hits the desk edge and blacks out',art:'<rect width="120" height="70" fill="#2a2140"/><path d="M8 40 H84 L88 46 H12Z" fill="#b8b2a6"/><rect x="12" y="46" width="76" height="24" fill="#6a655c"/><path d="M8 40 l-4 -8 l8 2 l2 -9 l5 8 l7 -5 l-2 9" fill="#f4d35e"/><circle cx="104" cy="24" r="7" fill="#c8946f"/><path d="M96 60 L110 32 L118 36 L106 64Z" fill="#5a4636"/><text x="40" y="22" font-family="Anton" font-size="14" fill="#fff">Z z</text>'},
- {id:'c',t:'21:12',hint:'Alone, the victim sets the stage.',cap:'Victor falls on the trophy, spills wine, plants the knife',art:'<rect width="120" height="70" fill="#2a2140"/><ellipse cx="54" cy="60" rx="48" ry="8" fill="#6d1422"/><rect x="14" y="42" width="14" height="10" fill="#7d4a2a"/><rect x="28" y="45.5" width="28" height="3" fill="#c9a052"/><path d="M40 47 l-6 -9 M40 47 l-6 9" stroke="#c9a052"/><path d="M56 44 L56 51 L74 47.5Z" fill="#8a1426"/><path d="M84 18 h10 v8 q6 4 6 12 v10 h-22 v-10 q0-8 6-12Z" fill="#7a1020" transform="rotate(30 90 34)"/><rect x="92" y="56" width="18" height="6" rx="2" fill="#f2b21b"/><path d="M110 57 h4 l2 4 h-6Z" fill="#cfd6de"/>'},
- {id:'d',t:'21:14',hint:'Waking up beside a body.',cap:'Cole wakes, checks for a pulse, picks up the knife',art:'<rect width="120" height="70" fill="#2a2140"/><path d="M10 40 h20 l6 -14 l8 26 l6 -12 h60" fill="none" stroke="#7cff9b" stroke-width="3"/><ellipse cx="54" cy="58" rx="22" ry="9" fill="#c8946f"/><circle cx="48" cy="56" r="3" fill="#8a1a22"/><rect x="72" y="52" width="24" height="8" rx="2" fill="#f2b21b"/><path d="M96 53 h5 l3 6 h-8Z" fill="#cfd6de"/>'},
- {id:'e',t:'21:15',hint:'The door opens. The stream begins.',cap:'Lena opens the door and goes live',art:'<rect width="120" height="70" fill="#2a2140"/><rect x="10" y="6" width="34" height="60" fill="#ffd99a" opacity=".8"/><circle cx="27" cy="26" r="7" fill="#f1caa8"/><path d="M20 26 Q20 14 27 14 Q34 14 34 26" fill="#b4512b"/><rect x="60" y="22" width="44" height="28" rx="4" fill="#0b0d1c" stroke="#ff2e4d" stroke-width="2"/><circle cx="70" cy="30" r="3" fill="#ff2e4d"/><text x="76" y="33" font-size="8" font-weight="700" fill="#fff">LIVE</text><path d="M104 30 l10 -6 v20 l-10 -6Z" fill="#ff2e4d"/>'}];
+ {id:'a',t:'21:00',hint:'A guest. A bottle. A witness.',cap:'Cole arrives; Lena brings Victor’s best wine',art:'<rect width="120" height="70" fill="#2a2140"/><rect x="40" y="8" width="30" height="58" fill="#5d6577"/><circle cx="20" cy="26" r="7" fill="#c8946f"/><path d="M12 66 L14 36 H28 L30 66Z" fill="#5a4636"/><path d="M90 20 h8 v10 q6 4 6 12 v20 h-20 v-20 q0-8 6-12Z" fill="#7a1020"/>'},
+ {id:'b',t:'21:02',hint:'Two glasses, one plan.',cap:'Victor drinks first; Cole drinks the drugged wine',art:'<rect width="120" height="70" fill="#2a2140"/><path d="M30 14 h18 q0 18 -9 22 v18 h8 v4 h-20 v-4 h8 v-18 q-9 -4 -9 -22Z" fill="#cfd6de" opacity=".8"/><path d="M32 18 h14 q0 12 -7 15 q-7 -3 -7 -15Z" fill="#8a1426"/><path d="M72 14 h18 q0 18 -9 22 v18 h8 v4 h-20 v-4 h8 v-18 q-9 -4 -9 -22Z" fill="#cfd6de" opacity=".8"/><path d="M74 18 h14 q0 12 -7 15 q-7 -3 -7 -15Z" fill="#8a1426"/><circle cx="62" cy="40" r="4" fill="#fff"/>'},
+ {id:'c',t:'21:10',hint:'Words chosen to wound.',cap:'Victor provokes Cole about Diana; the fight breaks out',art:'<rect width="120" height="70" fill="#2a2140"/><circle cx="34" cy="26" r="8" fill="#d8b49a"/><path d="M26 66 L28 36 H42 L44 66Z" fill="#6a1a28"/><circle cx="86" cy="26" r="8" fill="#c8946f"/><path d="M78 66 L80 36 H94 L96 66Z" fill="#5a4636"/><path d="M50 18 l8 6 l-6 4 l10 6" stroke="#f4d35e" stroke-width="3" fill="none"/>'},
+ {id:'d',t:'21:12',hint:'Asleep on the floor. A final act.',cap:'Cole collapses; Victor drives the spire into his own neck',art:'<rect width="120" height="70" fill="#2a2140"/><ellipse cx="30" cy="60" rx="22" ry="6" fill="#5a4636"/><text x="20" y="48" font-family="Anton" font-size="12" fill="#fff">Z z</text><rect x="70" y="46" width="30" height="6" fill="#c9a052"/><path d="M100 44 L100 54 L116 49Z" fill="#3d0408"/><circle cx="96" cy="30" r="7" fill="#d8b49a"/>'},
+ {id:'e',t:'21:15',hint:'The police arrive. The stream begins.',cap:'Cole wakes covered in blood; Lena calls the police',art:'<rect width="120" height="70" fill="#2a2140"/><ellipse cx="34" cy="56" rx="22" ry="9" fill="#c8946f"/><circle cx="40" cy="52" r="4" fill="#8a1a22"/><rect x="68" y="16" width="22" height="38" rx="4" fill="#0b0d1c" stroke="#4ef2ff" stroke-width="2"/><circle cx="79" cy="48" r="3" fill="#4ef2ff"/><path d="M96 20 h16 v8 h-16Z" fill="#ff2e4d"/><path d="M96 28 h16 v8 h-16Z" fill="#2d7dff"/>'}];
 const ORD=['c','e','a','d','b'];let csel=null,drag=null;
 const cardH=id=>{const p=PAN.find(x=>x.id===id);return `<div class="card${csel===id?' sel':''}" data-c="${id}" tabindex="0" role="button" aria-label="${p.cap}"><svg viewBox="0 0 120 70">${p.art}</svg><span>${p.cap}</span></div>`};
 function closing(){$('#close').classList.remove('hide');drawClose()}
@@ -1001,11 +1046,14 @@ $('#argue').onclick=()=>{if(Object.keys(S.place).length<5||busy.d)return;const b
  else objection(()=>go('fin'),'THE TRUTH!')};
 
 /* ---------------- finale & end ---------------- */
-function fin(){trialSetup();chatMood('t');
- say([['you','At 21:00, Cole arrived. At 21:11, Victor shoved him into the desk and knocked him out cold.'],['you','At 21:12, alone, Victor fell onto his own trophy, hid the blood under wine, and planted a 3 cm knife by Cole’s hand.'],['you','At 21:14, Cole woke up, checked for a pulse, and picked up the knife. At 21:15, Lena opened the door, and VeriCast went live.'],['you','Victor Rhee wasn’t murdered. He spent his last weeks staging one final rigged trial.'],
+function fin(){trialSetup();chatMood('t');const N=S.name||'Auditor';
+ say([['you','At 21:00, Cole arrived. Victor had Lena bring his best wine, already drugged with his own sleeping pills.','a'],['you','He drank first so Cole would trust it, and made sure Lena saw them both drink.','n'],['you','At 21:10, Victor provoked Cole with the truth about his wife. The fight broke out, and the drug did the rest. Cole collapsed.','n'],['you','Then Victor drove the spire of his own trophy into his neck. At 21:15 Cole woke beside him, covered in blood, and Lena called the police.','a'],['you','Victor Rhee wasn’t murdered. He spent his last weeks staging one final rigged trial.','a'],
  ()=>{gaugeTo(1);chatMood('h');sfx.gavel();music('rev');stamp('NOT GUILTY','99% · VERDICT LOCKED','#4ef2ff')},['arb','The jury has locked. 99% NOT GUILTY.','h'],['arb','The defendant is released, effective immediately. This broadcast is concluded.','n'],
  ()=>{S.f.freed=1;stopChat();stopMusic(2500);$('#trial').classList.add('off');$('#offair').classList.remove('hide')},['nar','The drone’s red light blinks out. The cuffs come off. For the first time tonight, nobody is watching.'],
- ['cole','Three years ago, Victor presided over my wife’s trial. Seeded chat, bot votes. She was executed in four minutes.','w'],['cole','I’ve spent every day since collecting proof. Tonight he tried to use his own death to bury it, and me with it.','a'],['cole','You stood in front of a drone for a stranger. Most people just vote.','n'],['cole','If you’re going to keep doing this, you’ll need someone who knows how the machine works from the inside.','n'],['cole','Let me teach you. Case 1 starts tomorrow.','h']],()=>go('end'))}
+ ['cole','...It’s over. I’m actually walking out of here.','h'],['cole','And now the whole city has seen what Victor Rhee really was. My files can finish the job.','h'],['cole','Chief. The folder I brought tonight. Three years of evidence on VeriCast. Where is it?','n'],['miller','Folder? There was nothing like that at the scene, Shaw.','n'],['cole','...What?','s','shake'],
+ ['cole','It was right there on his desk. Victor handed me a file on my wife. I opened it with that knife... and my own folder was right beside it.','w'],['cole','It’s gone. All of it. Three years of work, and I walked it straight into his office.','w'],['cole','I was careless.','a'],['think','Someone took those files. But who... and when?'],
+ ['cole',`Hey. ${N}.`,'n'],['cole','Come by my office tomorrow. I owe you a proper thank-you.','h'],()=>{$('#trial').classList.add('hide');$('#offair').classList.add('hide');S.scene='coffice';stage.innerHTML='<svg viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice"><image href="img/coleoffice.jpg" width="756" height="1344"/><ellipse cx="560" cy="1255" rx="150" ry="24" fill="#000" opacity=".4"/><image href="img/colef_3.webp" x="380" y="560" width="360" height="700" preserveAspectRatio="xMidYMax meet"/></svg>';ui(0);music('savior')},['nar','The next day. A cramped office in an old brick building, buried in case files and red string.'],['cole','Welcome to my office. Sorry about the mess.','h'],['you','Is that... a map of every VeriCast trial in the city?'],['cole','Three years of my life on one wall. The originals are gone now, but this I can still use.','n'],
+ ['cole','I’m not FBI anymore. No badge, no field authority. I can’t walk into crime scenes.','n'],['cole','But I know how this machine works. Every trick VeriCast uses to rig a trial.','a'],['cole','So here’s my offer. You go out there with that badge. I stay here and be your guy in the chair.','h'],['nar','He slides a tiny earpiece across the desk.'],['cole','From now on, when you investigate, I’ll be in your ear.','h']],()=>go('end'))}
 function endCard(){$('#end').classList.remove('hide');$('#estat').textContent=S.miss?`Missteps along the way: ${S.miss}. The truth held anyway.`:'A flawless audit: not a single misstep.'}
 $('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
 
@@ -1013,7 +1061,7 @@ $('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
 const SK='vericast-case0-slot-',SLOTS=3,PLACE={pro:'Prologue',roof:'Rooftop',ext:'Outside VeriCast HQ',studio:'Victor’s studio',body:'Victor’s studio',trial:'Trial',close:'Closing argument',fin:'Verdict'};
 const rdSlot=i=>{try{return JSON.parse(localStorage.getItem(SK+i)||'null')}catch(e){return null}};
 const anySave=()=>{for(let i=0;i<SLOTS;i++)if(rdSlot(i))return true;return false};
-const TSN={open:'opening',t1:'Lena’s testimony',logic:'the real weapon',weapon:'the real weapon',t2:'cross-examination',who:'who used it'};
+const TSN={open:'opening',t1:'Chief Miller’s testimony',logic:'the real weapon',weapon:'the real weapon',t2:'Lena’s testimony',glass:'the wine',logic2:'the wine',who:'who used it',motive:'the motive'};
 const slotTxt=d=>d?`<b>${PLACE[d.S.scene]||d.S.scene}${d.S.scene==='trial'?' · '+(TSN[d.S.ts]||''):''}</b><small>${d.at} · ${Object.keys(d.S.ev).length} items in Case Files</small>`:'<b>Empty slot</b>';
 function sys(view='main'){const p=$('#sysp'),el=$('#sys');el.classList.remove('hide');let h='';
  if(view==='main')h=`<h2>Menu</h2><button class="btn" data-a="save">Save game</button><button class="btn" data-a="load">Load game</button><button class="btn" data-a="snd">Sound: ${muted?'off':'on'}</button><button class="btn" data-a="title">Return to title</button><button class="btn pri" data-a="x">Close</button>`;
