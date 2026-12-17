@@ -214,13 +214,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   #abar .lock{opacity:.45}
   #abar .pulse{animation:fpulse 1s infinite;border-color:var(--yel);color:var(--yel)}
   @keyframes fpulse{50%{box-shadow:0 0 0 2.2cqw #f4d35e44;transform:scale(1.05)}}
-  #cnt{position:absolute;top:-1.8cqw;right:-1cqw;background:var(--red);color:#fff;border-radius:3cqw;font-size:2.8cqw;padding:0 1.4cqw;line-height:1.5}
+  #abar .lit{animation:lit 1s ease-out}
+  @keyframes lit{0%{opacity:.45;filter:none}25%{opacity:1;filter:brightness(2.2);box-shadow:0 0 0 1.2cqw #f4d35e88,0 0 8cqw #f4d35eaa;border-color:var(--yel);color:var(--yel)}100%{opacity:1;filter:none}}
   </style>
   <div id="hud" class="hide"><div id="objt"></div></div>
   <div id="abar" class="hide">
 
     <button id="bmove"><svg viewBox="0 0 20 20"><path d="M10 1l3 4h-2v4h4V7l4 3-4 3v-2h-4v4h2l-3 4-3-4h2v-4H5v2l-4-3 4-3v2h4V5H7z" fill="currentColor"/></svg>MOVE</button>
-    <button id="fbtn"><svg viewBox="0 0 20 20"><path d="M1 4h7l2 2h9v11H1z" fill="currentColor"/></svg>CASE FILES<span id="cnt">1</span></button>
+    <button id="fbtn"><svg viewBox="0 0 20 20"><path d="M1 4h7l2 2h9v11H1z" fill="currentColor"/></svg>CASE FILES</button>
   </div>
 
   <!-- Dialogue -->
@@ -513,11 +514,12 @@ let S=S0();
 const ITEMS=['wine','trophy','wound','knife','script','desk'];
 const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||!S.f.roof;
 const roofLeft=()=>!('lena' in S.ev);
-function unlockRoof(){if(S.f.roof)return;S.f.roof=1;sfx.ding();toast('New area unlocked: Rooftop');$('#bmove').classList.add('pulse')}
+function unlockRoof(){if(S.f.roof)return;S.f.roof=1;sfx.ding();litMove()}
+function litMove(){const b=$('#bmove');b.classList.remove('lit','pulse');void b.offsetWidth;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),1000)}
 const extLeft=()=>!S.f.badge||!S.f.hold||!('cole' in S.ev);
 function hudUpd(){const f=S.f;let o='';
  if(S.scene==='ext'){o=!f.badge?'Talk to the <b>officer</b> guarding the scene.':!f.hold?'Talk to <b>Cole</b>, the man in handcuffs.':'<b>MOVE</b> to Victor’s studio and investigate.'}
- $('#objt').innerHTML=o;$('#cnt').textContent=Object.keys(S.ev).length;
+ $('#objt').innerHTML=o;
  const mv=$('#bmove');mv.classList.toggle('lock',!f.move);mv.setAttribute('aria-label',f.move?'Move':'Move (locked)')}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 function flash(){const e=$('#flash');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
@@ -595,7 +597,7 @@ function convo(id){const C=CONV[id],st=S.t[id]||(S.t[id]={met:0,done:[]}),first=
 function ask(id,r){const C=CONV[id],st=S.t[id],ts=C.topics.filter(t=>!t.req||t.req());
  menu('What do you want to ask about?',[...ts.map(t=>{const was=st.done.includes(t.id);return{label:t.q,cls:was?'asked':'',fn:()=>{
    Q=[...(t.noEcho?[]:[['you',t.q]]),...(typeof t.a==='function'?t.a():t.a),r3=>{if(!st.done.includes(t.id))st.done.push(t.id);if(C.stmt&&C.topics.every(x=>st.done.includes(x.id))&&!(C.stmt in S.ev)){addEv(C.stmt,r3);return 'wait'}},r2=>{ask(id,r2);return 'wait'}].concat(Q);r()}}}),...(C.noEnd&&C.noEnd()?[]:[{label:'That’s all for now.',cls:'end',fn:()=>r()}])])}
-CONV.cole.end=()=>{S.f.cole=1;if(S.f.hold&&!S.f.move){S.f.move=1;toast('MOVE unlocked');pulse('#bmove')}};
+CONV.cole.end=()=>{S.f.cole=1;if(S.f.hold&&!S.f.move){S.f.move=1;hudUpd();sfx.ding();litMove()}};
 CONV.lena.end=()=>checkTrial();
 
 /* ---------------- title & intro ---------------- */
@@ -727,7 +729,7 @@ const REV={
 const DEDF={present:1,noCancel:1,prompt:'Miller says the utility knife is the murder weapon. Present the evidence that proves it couldn’t be.',onPick:dedPick};
 function deduce(){say([['miller','So: an autopsy note, and a knife with Cole’s prints on it. That settles it. He stabbed Victor in the neck with that knife.','h'],['think','Wait. Something about that doesn’t add up, and I think I can prove it.']],()=>openFiles(DEDF))}
 function dedPick(id){if(id!=='wound'){sfx.bad();return say([['miller','And how exactly does that prove anything?','a'],['think','Not that. How deep did the weapon actually go?']],()=>openFiles(DEDF))}
- objection(()=>say([['you','The autopsy says the wound is 8 centimeters deep.'],['you','This knife’s lock stop only lets the blade out 3 centimeters. It could never reach that deep.'],['miller','...!','s','shake'],['miller','Then the knife isn’t the murder weapon. So what is?','w'],['think','The real weapon has to be somewhere in this room. I need to look at everything again, much more closely.'],()=>{S.f.deduced=1;toast('INSPECT unlocked in Case Files');hudUpd()}],checkTrial))}
+ objection(()=>say([['you','The autopsy says the wound is 8 centimeters deep.'],['you','This knife’s lock stop only lets the blade out 3 centimeters. It could never reach that deep.'],['miller','...!','s','shake'],['miller','Then the knife isn’t the murder weapon. So what is?','w'],['think','The real weapon has to be somewhere in this room. I need to look at everything again, much more closely.'],()=>{S.f.deduced=1;hudUpd()}],checkTrial))}
 function checkTrial(){hudUpd();if(S.f.siren)return;
  if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
  if(studioLeft())return;
@@ -868,7 +870,7 @@ function tap3(cx,cy){const x=cx*dpr,y=cy*dpr;M3.marks.push({x,y,t:performance.no
  const note=$('#tapn'),r=cv.getBoundingClientRect(),mr=$('#m3').getBoundingClientRect();
  if(hit&&hit.clue&&S.ev[M3.id]!==1){revealNow();note.classList.add('hide');return}
  note.textContent=hit?(hit.clue?hit.label+' · already logged':hit.label):'Nothing there.';note.style.left=(r.left-mr.left+cx)+'px';note.style.top=(r.top-mr.top+cy)+'px';note.classList.remove('hide');note.style.animation='none';void note.offsetWidth;note.style.animation='';sfx.click()}
-function revealNow(){const id=M3.id;S.ev[id]=1;sfx.ding();flash();toast(EV[id].n+' updated in the Case Files');$('#found').classList.remove('hide');hudUpd()}
+function revealNow(){const id=M3.id;S.ev[id]=1;sfx.ding();flash();$('#found').classList.remove('hide');hudUpd()}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);M3.auto=false;if(PT.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};else down=null;if(PT.size===2){const[a,b]=[...PT.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=M3.zoom}});
 cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const p=PT.get(e.pointerId);if(PT.size===1){M3.yaw+=(e.clientX-p[0])*.012;M3.pitch+=(e.clientY-p[1])*.012;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)down.moved=1}PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size===2){const[a,b]=[...PT.values()];M3.zoom=clampZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0);zl()}});
 cv.addEventListener('pointerup',e=>{PT.delete(e.pointerId);if(down&&!down.moved&&performance.now()-down.t<500){const r=cv.getBoundingClientRect();tap3(e.clientX-r.left,e.clientY-r.top)}down=null});
