@@ -45,7 +45,18 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   #title>div{position:relative}
   .logo{font-family:Anton,sans-serif;font-size:19cqw;line-height:.95;color:var(--red);text-shadow:0 0 4cqw #ff2e4d99}
   .sub{font-size:7cqw;font-weight:700;margin-top:1cqw}
-  .case{font-size:3.6cqw;opacity:.8;margin:2cqw 0 7cqw}
+  .tw{width:100%;padding:0 7cqw}
+  #tpress{margin:9cqw 0 4cqw;font-weight:700;font-size:4.2cqw;animation:blink 1.4s ease-in-out infinite}
+  #tmenu{display:grid;gap:3cqw;margin:8cqw auto 0;width:62cqw;animation:fpIn .4s ease-out}
+  #tmenu .btn{min-height:13cqw;font-size:4.6cqw}
+  #tcases{margin-top:5cqw;animation:fpIn .35s ease-out}
+  #tcases h3{margin:0 0 3cqw;font-family:Anton,sans-serif;font-weight:400;font-size:6cqw;color:var(--yel)}
+  #clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3cqw;margin-bottom:4cqw}
+  .case{background:#0d1426e8;border:.5cqw solid #d9b46a70;border-radius:2.5cqw;padding:1.6cqw;display:grid;gap:1.4cqw;text-align:left;font-size:3.2cqw;line-height:1.2}
+  .case .th{width:100%;height:auto;aspect-ratio:1}
+  .case b{font-size:3.8cqw;color:#f3e6c6}.case small{opacity:.7}
+  .case.lock{opacity:.85;cursor:default}
+  .case:not(.lock):hover,.case:not(.lock):focus-visible{border-color:var(--yel)}
   #intro{z-index:12;background:#070816;display:flex;flex-direction:column}
   #iart{height:60%;background:#000 center/cover;position:relative}
   #iart::after{content:'';position:absolute;inset:0;background:linear-gradient(#07081600 60%,#070816)}
@@ -55,7 +66,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   #inav{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:4cqw 6cqw 6cqw}
   #idots{display:flex;gap:1.6cqw}#idots i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#ffffff30}#idots i.on{background:var(--red)}
   </style>
-  <div id="title" class="lay hide"><div><div class="logo">VERICAST</div><div class="sub">Audit of Truth</div><div class="case">Case 0 · playable prototype</div><button id="start" class="btn pri" style="padding:0 10cqw">Tap to begin</button><br><button id="tload" class="btn" style="padding:0 8cqw;margin-top:3cqw">Load game</button></div></div>
+  <div id="title" class="lay hide"><div class="tw"><div class="logo">VERICAST</div><div class="sub">Audit of Truth</div>
+    <div id="tpress">PRESS ANY KEY TO CONTINUE</div>
+    <div id="tmenu" class="hide"><button id="start" class="btn pri">New Game</button><button id="tload" class="btn">Load Game</button></div>
+    <div id="tcases" class="hide"><h3>Select a case</h3><div id="clist"></div><button id="cback" class="btn">Back</button></div></div></div>
   <div id="intro" class="lay hide">
     <div id="iart"></div>
     <div id="itext"><h1 id="ih"></h1><p id="ip"></p></div>
@@ -65,10 +79,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   <!-- Trial -->
   <style>
   #trial{z-index:2;background:#060a14;overflow:hidden}
-  #tbg{position:absolute;left:0;top:18cqw;width:100%;height:112cqw;object-fit:cover}
-  #tfade{position:absolute;inset:0;background:linear-gradient(#060a14 15cqw,#060a1400 30cqw,#060a1400 112cqw,#060a14 130cqw)}
+  #tbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(.85)}
+  #tfade{position:absolute;inset:0;background:linear-gradient(#060a14ee 0,#060a1400 26cqw,#060a1400 110cqw,#060a14 135cqw)}
+  #cone{position:absolute;left:36cqw;width:60cqw;top:51cqw;height:8cqw;background:linear-gradient(#4ef2ff55,#4ef2ff10);clip-path:polygon(51% 0,55% 0,100% 100%,0 100%)}
   #trial.off #tbg,#trial.off #holo,#trial.off #tpor{filter:grayscale(1) brightness(.5)}
-  #holo{position:absolute;left:15.5cqw;width:71cqw;top:56.5cqw;height:51cqw;border:.6cqw solid #4ef2ffaa;border-radius:2cqw;background:linear-gradient(#0b3a4cf2,#06222ef2);box-shadow:0 0 5cqw #4ef2ff66,inset 0 0 6cqw #4ef2ff33;overflow:hidden;transition:box-shadow .3s}
+  #holo{position:absolute;left:36cqw;width:60cqw;top:58.5cqw;height:42cqw;border:.6cqw solid #4ef2ffaa;border-radius:2cqw;background:linear-gradient(#0b3a4cf2,#06222ef2);box-shadow:0 0 5cqw #4ef2ff66,inset 0 0 6cqw #4ef2ff33;overflow:hidden;transition:box-shadow .3s}
   #holo::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#4ef2ff12 0 .4cqw,#0000 .4cqw 1.2cqw);pointer-events:none}
   #holo.speak{box-shadow:0 0 9cqw #4ef2ffaa,inset 0 0 6cqw #4ef2ff55}
   #holo img{position:absolute;left:50%;bottom:-1cqw;translate:-50% 0;filter:drop-shadow(0 0 1.2cqw #4ef2ffaa) saturate(.85) brightness(1.08)}
@@ -81,13 +96,24 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   #gG{background:linear-gradient(90deg,#9e0c25,var(--red));transition:width 1.2s ease;border-right:.6cqw solid #fff}
   .glab{display:flex;justify-content:space-between;font-weight:700;font-size:3.5cqw;margin-top:1cqw;font-variant-numeric:tabular-nums}
   #gGl{color:#ff8a9a}#gNl{color:#9fe6ff}
+  #lives{display:flex;gap:1.4cqw;margin-top:1.4cqw}
+  #lives i{width:5.4cqw;height:6cqw;background:#4ef2ff;clip-path:polygon(50% 0,100% 18%,92% 62%,50% 100%,8% 62%,0 18%);box-shadow:inset 0 0 0 1cqw #0b3a4c;transition:opacity .3s}
+  #lives i.gone{opacity:.15}
+  #lives i.hit{animation:lhit .7s}
+  @keyframes lhit{0%{transform:scale(1.6);background:#ff2e4d;opacity:1}100%{opacity:.15}}
+  #flash.red{background:#ff2e4d}
+  #tx.cx.new{color:#ffb347}
+  #press{font-family:Anton,sans-serif;font-weight:400;font-size:5.6cqw;background:#2d7dff;color:#fff;box-shadow:0 1cqw 0 #123a8a}
+  #choices.logic{border-color:var(--cy);box-shadow:0 0 6cqw #4ef2ff55}
+  #choices.logic p{color:var(--cy)}
+  #choices.logic button{border-left-color:var(--cy)}
   #tpor{position:absolute;left:-3cqw;bottom:54cqw;z-index:3;transition:opacity .25s,transform .25s}
   #tpor.out{opacity:0;transform:translateX(-8cqw)}
   #tpor img,#tpor svg{display:block}
   #tpor svg{width:66cqw;height:72cqw}
   #tlab{position:absolute;left:0;right:0;top:113cqw;text-align:center;font-size:3.3cqw;font-weight:700;z-index:4}
   #tlab span{background:#000c;padding:.6cqw 2.5cqw;border-radius:1.5cqw}
-  #chat{position:absolute;right:2cqw;top:30cqw;width:36cqw;height:80cqw;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:1cqw;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%);font-size:3cqw;line-height:1.25;pointer-events:none}
+  #chat{position:absolute;right:2cqw;top:26cqw;width:40cqw;height:28cqw;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:1cqw;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%);font-size:3cqw;line-height:1.25;pointer-events:none}
   #chat div{background:#000a;border-radius:1.5cqw;padding:1cqw 1.8cqw;animation:cin .3s ease-out;overflow-wrap:anywhere}
   @keyframes cin{from{transform:translateX(6cqw);opacity:0}}
   #offair{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:Anton,sans-serif;font-size:12cqw;color:#fffa;z-index:4}
@@ -98,20 +124,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   [data-sc=trial] #por,[data-sc=fin] #por,[data-sc=close] #por{display:none}
   </style>
   <div id="trial" class="lay hide">
-    <img id="tbg" src="img/trial.jpg" alt="">
+    <img id="tbg" src="img/ext.jpg" alt="">
+    <div id="cone"></div>
     <div id="tfade"></div>
     <div id="holo"><b>PRESIDING ARBITER · LIVE</b></div>
     <div id="thud">
       <div class="live"><span><b>LIVE</b><span id="views">2,481,033</span> watching</span><span></span></div>
       <div id="gauge"><div id="gG" style="width:89%"></div></div>
       <div class="glab"><span id="gGl">GUILTY 89%</span><span id="gNl">NOT GUILTY 11%</span></div>
+      <div id="lives" aria-label="Credibility"></div>
     </div>
     <div id="tpor" class="out"></div>
     <div id="tlab"></div>
     <div id="chat" aria-live="off"></div>
     <div id="offair" class="hide">OFF AIR</div>
   </div>
-  <div id="tbar" class="hide"><button id="tfiles" class="btn y">CASE FILES</button><button id="obj" class="btn">OBJECT!</button></div>
+  <div id="tbar" class="hide"><button id="tfiles" class="btn y">CASE FILES</button><button id="press" class="btn hide">PRESS</button><button id="obj" class="btn">PRESENT</button></div>
 
   <!-- Closing argument -->
   <style>
@@ -345,8 +373,31 @@ button:focus-visible,[tabindex]:focus-visible{outline:.8cqw solid var(--cy);outl
   @keyframes evIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}}
   </style>
   <div id="evp" class="lay hide" role="dialog" aria-label="New evidence"><div class="evc"><div class="evh">NEW EVIDENCE</div><div id="evpi" class="evi"></div><b id="evpn"></b><p>added to Case Files</p><small>Tap to continue</small></div></div>
+  <style>
+  #tear{z-index:36;overflow:hidden;animation:tearIn 1.9s forwards}
+  #tear .tp{position:absolute;inset:0;background:#0a1a3a url(img/s2.jpg) 30% 20%/150cqw auto no-repeat;animation:tpZ 1.9s ease-out}
+  #tear .ta,#tear .tb{position:absolute;inset:0;background:#05060c}
+  #tear .ta{clip-path:polygon(0 0,100% 0,100% 28%,80% 34%,64% 30%,46% 40%,30% 36%,14% 46%,0 42%);animation:tA 1.9s cubic-bezier(.2,.9,.3,1) forwards}
+  #tear .tb{clip-path:polygon(0 42%,14% 46%,30% 36%,46% 40%,64% 30%,80% 34%,100% 28%,100% 100%,0 100%);animation:tB 1.9s cubic-bezier(.2,.9,.3,1) forwards}
+  @keyframes tA{0%{transform:none}15%,100%{transform:translate(-4cqw,-60cqw) rotate(-6deg)}}
+  @keyframes tB{0%{transform:none}15%,100%{transform:translate(4cqw,70cqw) rotate(5deg)}}
+  @keyframes tpZ{from{transform:scale(1.25)}}
+  @keyframes tearIn{85%{opacity:1}100%{opacity:0}}
+  #tear b{position:absolute;left:0;right:0;top:64%;text-align:center;font-family:Anton,sans-serif;font-weight:400;font-size:17cqw;color:var(--yel);-webkit-text-stroke:.8cqw #111;paint-order:stroke;transform:rotate(-6deg);animation:igot .5s .25s cubic-bezier(.2,.9,.3,1.4) both;text-shadow:0 1cqw 0 #111}
+  @keyframes igot{from{transform:rotate(-6deg) scale(3);opacity:0}}
+  #shock{z-index:36;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:2cqw;padding:6cqw;background:#ffffff18;pointer-events:none}
+  #shock div{height:46cqw;display:grid;place-items:end center;overflow:hidden;border:.6cqw solid #fff;border-radius:2cqw;background:radial-gradient(circle,#4ef2ff55,#0b1430);animation:shk .3s calc(var(--i)*320ms) cubic-bezier(.2,.9,.3,1.5) both}
+  @keyframes shk{from{transform:scale(0) rotate(-12deg);opacity:0}}
+  #gover{z-index:42;background:#1a0006f2;display:grid;place-items:center;text-align:center;padding:8cqw}
+  #gover .big{font-family:Anton,sans-serif;font-size:20cqw;color:var(--red);line-height:1;border:1.4cqw solid var(--red);border-radius:3cqw;padding:1cqw 5cqw;transform:rotate(-6deg);display:inline-block;margin-bottom:7cqw;animation:stin 1s ease-out both}
+  #gover p{color:#f3d4d8;margin:0 0 6cqw}
+  #gover .btn{display:block;width:70cqw;margin:0 auto 3cqw}
+  </style>
+  <div id="tear" class="lay hide"><div class="tp"></div><div class="ta"></div><div class="tb"></div><b>I GOT IT!</b></div>
+  <div id="shock" class="lay hide"></div>
+  <div id="gover" class="lay hide"><div><div class="big">GUILTY</div><p>The Auditor lost all credibility. The jury locked at 100% GUILTY, and Cole Shaw was sentenced on air.</p><button id="gretry" class="btn pri">Try again</button><button id="gtitle" class="btn">Return to title</button></div></div>
   <div id="objx" class="hide"></div>
-  <div id="siren" class="lay hide"><div><b>AUDIT COMPLETE</b><p>Clause 404 hold released.<br>VeriCast trial resuming. Live.</p></div></div>
+  <div id="siren" class="lay hide"><div><b>TIME’S UP</b><p>The Clause 404 investigation delay has ended.<br>Return to the scene. The live trial resumes now.</p></div></div>
   <div id="stamp" class="hide"></div>
   <div id="banner" class="hide"></div>
   <div id="toast"></div>
@@ -364,16 +415,19 @@ const busy={d:0,m:0};let gen=0;
 /* ---------------- audio ---------------- */
 let AC=null,muted=false;
 function tone(f,d=.08,type='square',v=.05,slide=0,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const MUS={title:'audio/title.mp3',logic:'audio/logic.wav',rev:'audio/revelation.mp3'};let mus=null,musK='';
+function music(k,vol=.6){if(musK===k&&mus)return;stopMusic(0);musK=k;mus=new Audio(MUS[k]);mus.loop=true;mus.dataset.v=vol;mus.volume=muted?0:vol;mus.play().catch(()=>{})}
+function stopMusic(fade=600){const a=mus;musK='';mus=null;if(!a)return;if(!fade){a.pause();return}const v0=a.volume,t0=performance.now(),st=()=>{const k=(performance.now()-t0)/fade;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(st)};st()}
 const sfx={blip:()=>tone(820,.03,'square',.018),click:()=>tone(660,.04,'triangle',.05),ding:()=>{tone(988,.12,'triangle',.08);tone(1319,.25,'triangle',.08,0,.1)},
  obj:()=>{tone(180,.4,'sawtooth',.1,90);tone(360,.35,'square',.05,0,.03);tone(540,.3,'square',.04,0,.06)},bad:()=>tone(150,.4,'sawtooth',.08,80),
- siren:()=>{for(let i=0;i<5;i++)tone(560,.45,'sawtooth',.05,980,i*.5)},gavel:()=>{tone(110,.2,'square',.12,60);tone(110,.2,'square',.12,60,.28)}};
+ pop:()=>{tone(200,.16,'sine',.22,55);tone(90,.12,'square',.06,40,.02)},surprise:()=>{tone(1100,.09,'square',.06,1500);tone(320,.22,'sawtooth',.07,160,.05)},siren:()=>{for(let i=0;i<5;i++)tone(560,.45,'sawtooth',.05,980,i*.5)},gavel:()=>{tone(110,.2,'square',.12,60);tone(110,.2,'square',.12,60,.28)}};
 
 
 /* ---------------- characters & sprites ---------------- */
 const PAL={
  cole:{nm:'Cole',c:'#6a5440'},miller:{nm:'Det. Miller',c:'#4a4f5a'},lena:{nm:'Lena',c:'#3f7fb5'},cop:{nm:'Officer',c:'#22345e'},
  arb:{nm:'Presiding Arbiter',c:'#0d7f8f'},you:{nm:'You',c:'#c21f3a'},nar:{nm:'',c:''},think:{nm:'',c:''}};
-const LAB={arb:'Presiding Arbiter · via drone',miller:'Prosecution · Det. Sarah Miller',lena:'Witness · Lena, broadcast director',cole:'Defendant · Cole'};
+const LAB={arb:'Presiding Arbiter · via drone',miller:'Prosecution · Det. Sarah Miller',lena:'Witness · Lena Seymour',cole:'Defendant · Cole Shaw'};
 // pose index per mood (n neutral, a angry/firm, s shocked, w worried, h happy/confident) + natural heights of each cut pose
 const SPR={
  cole:{m:{n:0,a:1,s:2,w:0,h:3},h:[447,471,462,461],k:.2},
@@ -412,11 +466,11 @@ const EVSVG={
  wound:'<svg viewBox="0 0 100 100"><rect x="18" y="10" width="64" height="84" rx="5" fill="#6b4a2a"/><rect x="24" y="18" width="52" height="70" fill="#f4f1e8"/><rect x="38" y="6" width="24" height="10" rx="3" fill="#999"/><text x="50" y="27" text-anchor="middle" font-size="5.4" font-weight="700" fill="#333">PRELIMINARY AUTOPSY</text><circle cx="44" cy="42" r="8" fill="none" stroke="#555" stroke-width="1.5"/><path d="M40 50 v8 M48 50 v8 M30 70 q14 -12 28 0" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="47" cy="55" r="2.2" fill="#c0101e"/><path d="M58 64 L50 56" stroke="#c0101e" stroke-width="1.5"/><text x="57" y="70" font-size="7" font-weight="700" fill="#c0101e">8 cm ↑</text><path d="M30 78 h40 M30 83 h28" stroke="#888" stroke-width="1.5"/></svg>',
  script:'<svg viewBox="0 0 100 100"><path d="M22 8 h44 l14 14 v70 h-58Z" fill="#f3ead3" stroke="#bbb"/><path d="M66 8 v14 h14" fill="#e2d6b8"/><text x="28" y="22" font-size="6" font-weight="700" fill="#222">VERICAST PRIME</text><text x="28" y="29" font-size="4.5" fill="#8a1a22">LIVE SCRIPT · 21:30</text>'+[0,1,2,3,4,5,6].map(i=>`<path d="M28 ${38+i*7} h${30+(i*13)%20}" stroke="#776" stroke-width="1.6"/>`).join('')+'</svg>'};
 const PRF={
- cole:{n:'Cole',img:'img/cole_0.webp',fit:'cover top',on:()=>!!S.t.cole?.met,d:'Former FBI agent. Found at the scene holding the knife, now the defendant. Has spent three years building files on rigged VeriCast trials.'},
- victor:{n:'Victor Vance',img:'img/ev_victor.jpg',fit:'cover',on:()=>!!S.f.sIntro,d:'Chief Arbiter of VeriCast and the face of livestream justice. The victim: found dead in his locked 40th-floor studio at 21:15.'},
- lena:{n:'Lena',img:'img/lena_0.webp',fit:'cover top',on:()=>!!S.t.lena?.met,d:'VeriCast broadcast director. Watched the fight through the control-room glass and triggered the emergency stream.'},
+ cole:{n:'Cole Shaw',img:'img/cole_0.webp',fit:'cover top',on:()=>!!S.t.cole?.met,d:'Former FBI agent. Found at the scene holding the knife, now the defendant. Has spent three years building files on rigged VeriCast trials.'},
+ victor:{n:'Victor Rhee',img:'img/ev_victor.jpg',fit:'cover',on:()=>!!S.f.sIntro,d:'Chief Arbiter of VeriCast and the face of livestream justice. The victim: found dead in his locked 40th-floor studio at 21:15.'},
+ lena:{n:'Lena Seymour',img:'img/lena_0.webp',fit:'cover top',on:()=>!!S.t.lena?.met,d:'VeriCast broadcast director. Watched the fight through the control-room glass and triggered the emergency stream.'},
  miller:{n:'Det. Sarah Miller',img:'img/miller_1.webp',fit:'cover top',on:()=>!!S.f.sIntro,d:'Homicide detective running the scene. Sharp, skeptical of Auditors, and convinced Cole did it.'},
- cop:{n:'Officer',img:'img/cop_1.webp',fit:'cover top',on:()=>!!S.f.copMet,d:'Uniformed officer guarding the entrance to VeriCast HQ. Follows the rules to the letter.'},
+ cop:{n:'Officer Barry Kade',img:'img/cop_1.webp',fit:'cover top',on:()=>!!S.f.copMet,d:'Uniformed officer guarding the entrance to VeriCast HQ. Follows the rules to the letter.'},
  arb:{n:'Presiding Arbiter',img:'img/arb_0.webp',fit:'cover top',on:()=>!!S.f.hold,d:'The judge of VeriCast trials, projected live by drone. Rules the moment the jury gauge locks.'}};
 const prImg=k=>`<img src="${PRF[k].img}" alt="" class="${PRF[k].fit}">`;
 const evImg=k=>{const e=EV[k];return e.img?`<img src="${e.img}" alt="" class="${e.fit||''}">`:EVSVG[k]||ic(e.ic)};
@@ -432,10 +486,10 @@ const EV={
  desk:{n:'Desk Edge Bloodstain',ic:'desk',img:'img/ev_desk.jpg',fit:'cover',d:'A small smear on the sharp corner of the desk. Lab match: Cole’s blood, not Victor’s. He hit his head here.'}};
 
 /* ---------------- state ---------------- */
-const S0=()=>({scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,tt:0,ti:0,tstep:0,place:{},miss:0});
+const S0=()=>({scene:'title',slide:0,f:{},t:{},ev:{badge:0},g:89,ts:'open',ti:0,ins:[],lives:5,place:{},miss:0});
 let S=S0();
 const ITEMS=['wine','trophy','wound','knife','script','desk'];
-const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced||S.ev.trophy!==1||S.ev.script!==1;
+const studioLeft=()=>ITEMS.some(k=>!(k in S.ev))||!S.f.deduced;
 const extLeft=()=>!S.f.badge||!S.f.hold||!('lena' in S.ev)||!('cole' in S.ev);
 function hudUpd(){const f=S.f;let o='';
  if(S.scene==='ext'){o=!f.badge?'Talk to the <b>officer</b> guarding the scene.':!f.hold?'Talk to <b>Cole</b>, the man in handcuffs.':!('lena' in S.ev)?(!studioLeft()?'Take <b>Lena’s</b> statement to finish the audit.':'Take <b>Lena’s</b> statement, or <b>MOVE</b> to the studio.'):'<b>MOVE</b> to Victor’s studio and investigate.'}
@@ -469,11 +523,12 @@ function next(){
  if(w!=='you'&&w!=='nar'&&w!=='think'){if(tri)setTpor(w,m);else{porEl.innerHTML=por(w,m);if(w!==lastW){porEl.classList.remove('pop');void porEl.offsetWidth;porEl.classList.add('pop')}}lastW=w}
  else if(w==='nar'&&!tri){porEl.innerHTML='';lastW=''}
  stage.classList.toggle('dim',!tri&&!!porEl.innerHTML);
+ if(m==='s'&&w!=='you'&&w!=='nar'&&w!=='think'){sfx.surprise();flash()}
  if(fx==='shake')shake();
  cur=t;let i=0;tx.textContent='';
  typ=setInterval(()=>{i+=2;tx.textContent=cur.slice(0,i);if(i%6===0)sfx.blip();if(i>=cur.length){clearInterval(typ);typ=null}},22)}
 // menu: a list of options; each option {label, fn, cls}
-function menu(title,opts){const el=$('#choices');el.innerHTML=`<p>${title}</p>`+opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" style="--i:${i}">${o.html||o.label}${/asked/.test(o.cls||'')?'<i class="tick" aria-label="asked"></i>':''}</button>`).join('');el.classList.remove('hide','in');void el.offsetWidth;el.classList.add('in');busy.d=1;sfx.click();
+function menu(title,opts,cls=''){const el=$('#choices');el.classList.toggle('logic',cls==='logic');el.innerHTML=`<p>${title}</p>`+opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" style="--i:${i}">${o.html||o.label}${/asked/.test(o.cls||'')?'<i class="tick" aria-label="asked"></i>':''}</button>`).join('');el.classList.remove('hide','in');void el.offsetWidth;el.classList.add('in');busy.d=1;sfx.click();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx.click();el.classList.add('hide');$('#bmove').classList.remove('on');opts[+b.dataset.i].fn()}}
 function advance(){if(!$('#choices').classList.contains('hide'))return;if(S.mode==='cx'){cxStep(1);return}if(typ){clearInterval(typ);typ=null;tx.textContent=cur;return}if(!busy.d)return;sfx.click();next()}
 dlg.addEventListener('click',e=>{if(e.target.closest('#cxnav'))return;advance()});
@@ -482,17 +537,17 @@ $('#cxp').onclick=()=>cxStep(-1);$('#cxn').onclick=()=>cxStep(1);
 
 /* ---------------- conversations: intro → "I have some questions" → topic menu → statement ---------------- */
 const CONV={
- cop:{intro:[['cop','The scene’s yours, Auditor. Anything you need.','n']],again:[['cop','Auditor. Need something?','n']],
+ cop:{intro:[['cop','Officer Barry Kade. The scene’s yours, Auditor. Anything you need.','n']],again:[['cop','Auditor. Need something?','n']],
   topics:[
-   {id:'what',q:'What happened here?',a:[['cop','Call came in at 21:15. An emergency VeriCast stream from the 40th floor. Chief Arbiter Victor Vance, dead in his studio.','n'],['cop','That man by the barrier was in there with him, holding a knife. The studio door was locked from the inside.','a']]},
+   {id:'what',q:'What happened here?',a:[['cop','Call came in at 21:15. An emergency VeriCast stream from the 40th floor. Chief Arbiter Victor Rhee, dead in his studio.','n'],['cop','That man by the barrier was in there with him, holding a knife. The studio door was locked from the inside.','a']]},
    {id:'who',q:'Who called it in?',a:[['cop','The broadcast director, Lena. She’s the one with the clipboard, over by the barrier. Pretty shaken up.','n'],['cop','She’s the one who hit the emergency stream button.','n']]},
    {id:'up',q:'Who’s in charge upstairs?',a:[['cop','Detective Sarah Miller. She’s good. She’s also not going to like you.','h']]}]},
- cole:{intro:[['cole','...','w'],['cole','Another spectator? Take a good look. Millions already have.','a'],['you','I’m not a spectator. I’m an Independent Justice Auditor.'],['cole','An Auditor. Didn’t think there were any of you left.','n']],again:[['cole','You came back.','n']],
+ cole:{intro:[['cole','...','w'],['cole','Another spectator? Take a good look. Millions already have.','a'],['you','I’m not a spectator. I’m an Independent Justice Auditor.'],['cole','An Auditor. Didn’t think there were any of you left.','n'],['cole','Cole Shaw. Not that the name matters to the chat.','n']],again:[['cole','You came back.','n']],
   stmt:'cole',topics:[
-   {id:'night',q:'What happened tonight?',a:[['cole','Victor Vance invited me up to his studio. Nine o’clock, come alone.','n'],['cole','We argued. It got physical. He shoved me... and then nothing.','a'],['cole','I woke up on the floor and he was dead. I don’t remember anything in between.','w']]},
+   {id:'night',q:'What happened tonight?',a:[['cole','Victor Rhee invited me up to his studio. Nine o’clock, come alone.','n'],['cole','We argued. It got physical. He shoved me... and then nothing.','a'],['cole','I woke up on the floor and he was dead. I don’t remember anything in between.','w']]},
    {id:'why',q:'Why were you meeting Victor?',req:()=>S.t.cole?.done.includes('night'),a:[['cole','I used to be FBI. For three years I’ve been building files on VeriCast trials. Seeded chat, bot votes, rigged verdicts.','a'],['cole','Victor called me himself. Said he wanted to negotiate.','n'],['cole','I should’ve known better.','w']]},
    {id:'did',q:'Did you do it?',req:()=>S.t.cole?.done.includes('why'),noEcho:1,a:[['you','Cole. Did you do it?'],['cole','...','n'],['cole','...No.','w'],['you','Then I’ll help you.'],['cole','!!!','s','shake']]}]},
- lena:{intro:[['lena','Are you... with the police?','w'],['you','Independent Justice Auditor. You’re the one who called this in?'],['lena','I’m Lena. I direct Victor’s broadcasts. Directed, I guess.','w']],again:[['lena','Did you need something else?','w']],
+ lena:{intro:[['lena','Are you... with the police?','w'],['you','Independent Justice Auditor. You’re the one who called this in?'],['lena','I’m Lena Seymour. I direct Victor’s broadcasts. Directed, I guess.','w']],again:[['lena','Did you need something else?','w']],
   stmt:'lena',topics:[
    {id:'saw',q:'What did you see?',a:[['lena','I was in the control room next door. It’s soundproof, but there’s a glass wall into the studio.','n'],['lena','Victor and that man were fighting over a folder. Victor shoved him, and they went down behind the desk.','w'],['lena','After that I couldn’t see them anymore. The big chair was in the way.','w']]},
    {id:'after',q:'What happened after the fight?',a:[['lena','It went quiet. I don’t know for how long. I was frozen.','w'],['lena','Then I unlocked the studio door, and he was kneeling over Victor. Blood on his hands. Holding a knife.','s']]},
@@ -514,12 +569,20 @@ CONV.cole.end=()=>{S.f.cole=1;if(S.f.hold&&!S.f.move){S.f.move=1;toast('MOVE unl
 CONV.lena.end=()=>checkTrial();
 
 /* ---------------- title & intro ---------------- */
-function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');$('#tload').classList.toggle('hide',!anySave())}
-$('#start').onclick=()=>{sfx.ding();S=S0();go('intro')};
+let tState='press';
+function titleScreen(){const t=$('#title');t.style.backgroundImage='url(img/title.jpg)';t.classList.remove('hide');tView('press')}
+function tView(v){tState=v;document.querySelectorAll('#title .logo,#title .sub').forEach(e=>e.classList.toggle('hide',v==='cases'));$('#tpress').classList.toggle('hide',v!=='press');$('#tmenu').classList.toggle('hide',v!=='menu');$('#tcases').classList.toggle('hide',v!=='cases');$('#tload').disabled=!anySave();
+ if(v==='cases')$('#clist').innerHTML=[['Case 0','The Studio','url(img/crime.jpg) 55% 58%/cover',1],['Case 1','Locked'],['Case 2','Locked'],['Case 3','Locked']].map(([n,t,bg,on])=>`<button class="case${on?'':' lock'}" data-c="${on?'0':''}"><span class="th${on?'':' noise'}" style="${on?'background:'+bg:''}">${on?'':'<b>?</b>'}</span><b>${n}</b><small>${t}</small></button>`).join('')}
+function titlePress(){if(S.scene!=='title'||tState!=='press'||!$('#sys').classList.contains('hide'))return;sfx.ding();music('title');tView('menu')}
+$('#title').addEventListener('click',e=>{if(tState==='press')titlePress()});
+addEventListener('keydown',e=>{if(tState==='press')titlePress()});
+$('#cback').onclick=()=>{sfx.click();tView('menu')};
+$('#clist').onclick=e=>{const b=e.target.closest('.case');if(!b)return;if(b.classList.contains('lock')){sfx.bad();toast('This case is still locked');return}sfx.ding();S=S0();go('intro')};
+$('#start').onclick=()=>{sfx.click();tView('cases')};
 const SL=[
  {img:'s1.jpg',pos:'50% 30%',h:'Justice, live.',p:'The courts collapsed under a flood of violent crime. Now every trial is a livestream. Armed VeriCast drones broadcast the scene, millions of viewers vote GUILTY or NOT GUILTY, and the sentence is carried out on air the moment consensus locks.'},
  {img:'s2.jpg',pos:'50% 25%',h:'Clause 404: the Hold',p:'To stop wrongful executions, licensed Independent Justice Auditors can freeze any live broadcast to investigate the scene and cross-examine witnesses. You’re a Tier 1 rookie with a badge and something to prove.'},
- {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Vance is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
+ {img:'crime.jpg',pos:'50% 60%',h:'Case 0: The Studio',p:'21:15. Chief Arbiter Victor Rhee is found dead in his 40th-floor studio. A former FBI agent named Cole was found holding the knife. The emergency stream is already live, and you’re walking past VeriCast HQ.'}];
 function intro(){$('#intro').classList.remove('hide');drawSlide()}
 function drawSlide(){const s=SL[S.slide];const a=$('#iart');a.style.backgroundImage=`url(img/${s.img})`;a.style.backgroundPosition=s.pos;$('#ih').textContent=s.h;$('#ip').textContent=s.p;$('#idots').innerHTML=SL.map((_,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('');$('#inext').textContent=S.slide===SL.length-1?'Start Case 0':'Next'}
 $('#inext').onclick=()=>{sfx.click();if(S.slide<SL.length-1){S.slide++;drawSlide()}else go('ext')};
@@ -556,7 +619,7 @@ function studioSVG(){const e=S.ev;return `<svg viewBox="0 0 1512 2688" preserveA
  ${hit('miller','<rect x="170" y="560" width="350" height="560"/>','Detective Miller')}${hit('trophy','<rect x="700" y="1170" width="700" height="430"/>','Scales of Justice trophy')}${hit('wine','<rect x="1090" y="1480" width="400" height="250"/>','Wine bottle')}
  ${hit('body','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}${hit('desk','<circle cx="330" cy="1590" r="70"/>','Desk corner')}${hit('knife','<rect x="30" y="2000" width="260" height="170"/>','Utility knife')}${hit('script','<rect x="1390" y="1250" width="122" height="150"/>','Papers on the desk')}</svg>`}
 function studio(){ui(1);stage.innerHTML=studioSVG();hudUpd();
- if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Vance’s office-studio, 40th floor. He lies where he fell. Two officers are going through his filing cabinet. The door was locked from the inside.'],['miller','Detective Sarah Miller. So you’re the rookie who froze my broadcast.','h'],['miller','Locked room. One body. One man holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
+ if(!S.f.sIntro){S.f.sIntro=1;say([['nar','Victor Rhee’s office-studio, 40th floor. He lies where he fell. Two officers are going through his filing cabinet. The door was locked from the inside.'],['miller','Detective Sarah Miller. So you’re the rookie who froze my broadcast.','h'],['miller','Locked room. One body. One man holding the knife. This should be a short audit.','n'],['miller','Look at whatever you like. I’ll tell you what I think, whether you want to hear it or not.','a']])}}
 const insp=id=>r=>{open3d(id,n=>{if(n)Q=REV[id].concat(Q);r()});return 'wait'};
 HS.studio={
  trophy(){const e=S.ev;if(e.trophy===1)return say([['miller','Wine and blood on an 8 cm spire. I keep staring at it.','w']]);
@@ -566,23 +629,23 @@ HS.studio={
   say([['miller','Expensive red. The bottle probably broke during the fight.','n'],['you','It spilled right over the trophy. Convenient.'],['miller','Or a coincidence. Write it down if it makes you feel thorough.','h'],gotEv('wine')],checkTrial)},
  desk(){if('desk' in S.ev)return say([['miller','Cole’s blood on the desk corner. So he hit his head. Doesn’t make him innocent.','a']]);
   say([['miller','A smear on the corner of the desk. Probably Victor’s.','n'],['you','Can you run it?'],['miller','Field kit. Thirty seconds.','n'],['nar','The scanner beeps.'],['miller','...It’s not Victor’s. It’s Cole’s blood.','s'],['you','So Cole hit his head here. Hard enough to bleed. Maybe hard enough to black out.'],gotEv('desk')],checkTrial)},
- body(){if(S.f.bodyIn)return go('body');S.f.bodyIn=1;say([['miller','Victor Vance. The coroner hasn’t moved him yet.','n'],['miller','Careful. Don’t touch anything you don’t need to.','a']],()=>go('body'))},
+ body(){if(S.f.bodyIn)return go('body');S.f.bodyIn=1;say([['miller','Victor Rhee. The coroner hasn’t moved him yet.','n'],['miller','Careful. Don’t touch anything you don’t need to.','a']],()=>go('body'))},
  knife(){if('knife' in S.ev)return say([['miller','Same knife. Still Cole’s prints.','n']]);say([['miller','There’s your murder weapon. Found on the floor by the body, Cole’s prints all over the handle.','h'],gotEv('knife'),['think','There’s a lock stop on the slider. The blade only comes out about 3 cm. Odd choice for a murder weapon.']],checkTrial)},
  script(){if('script' in S.ev)return say([S.f.deduced&&S.ev.script!==1?['think','Victor’s script. Maybe there’s more to it than the front page...']:['miller','His script again?','n']]);say([['miller','Victor’s script for tonight’s broadcast. Cues, talking points, his big closing line.','n'],gotEv('script')],checkTrial)}};
 function bodySVG(){const e=S.ev;return `<svg viewBox="440 880 600 1067" preserveAspectRatio="xMidYMid slice">${CS}
  ${!('wound' in e)?ring(690,1305,34):''}${hit('wound','<circle cx="690" cy="1305" r="60"/>','Victor’s neck')}${hit('vic','<rect x="480" y="1200" width="330" height="240"/>','Victor’s body')}
- <text x="740" y="1700" text-anchor="middle" font-size="18" fill="#fffc">Close-up · Victor Vance</text></svg><button class="back" data-hs="back">← Back to studio</button>`}
+ <text x="740" y="1700" text-anchor="middle" font-size="18" fill="#fffc">Close-up · Victor Rhee</text></svg><button class="back" data-hs="back">← Back to studio</button>`}
 function bodyScene(){ui(1);stage.innerHTML=bodySVG();hudUpd()}
 HS.body={
  wound(){if('wound' in S.ev)return say([['miller','8 cm deep, angled upward. I read the note too.','n']]);
   say([['miller','Coroner’s preliminary: a single puncture wound to the neck. 8 cm deep.','n'],['miller','Angled sharply upward.','n'],['you','Upward? Cole is taller than Victor.'],['miller','Struggles produce strange angles. Don’t overthink it.','a'],gotEv('wound')],checkTrial)},
- vic(){say([['think','Victor Vance, Chief Arbiter. Expensive suit, loosened tie. Whatever killed him went in at the neck.']])},
+ vic(){say([['think','Victor Rhee, Chief Arbiter. Expensive suit, loosened tie. Whatever killed him went in at the neck.']])},
  back(){go('studio')}};
 HS.studio.miller=()=>convo('miller');HS.body.miller=()=>convo('miller');
 // things worth a look that aren't evidence: the player's own thoughts
 const TH={
  drone:()=>S.f.hold?'The drone’s light has turned amber. The broadcast is frozen... for now.':'A VeriCast broadcast drone. That red lens means millions of people are watching everything that happens here.',
- bldg:()=>'VeriCast Headquarters. The company that turned justice into a ratings war. Victor Vance’s studio is up on the 40th floor.',
+ bldg:()=>'VeriCast Headquarters. The company that turned justice into a ratings war. Victor Rhee’s studio is up on the 40th floor.',
  doors:()=>S.f.badge?'The lobby is sealed, but with Clause 404 in effect nobody can stop me going up.':'More officers by the doors. Nobody gets in without a good reason.',
  cars:()=>'Police cruisers, lights still spinning. They got here fast. Faster than they ever do for ordinary people.',
  city:()=>'Forty floors up. The whole city is out there, and half of it is watching this case.',
@@ -603,8 +666,8 @@ function checkTrial(){hudUpd();if(S.f.siren)return;
  if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
  if(studioLeft())return;
  if(!('lena' in S.ev)){if(S.scene!=='ext'&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena’s still downstairs. Go take her statement.','n']])}return}
- S.f.siren=1;say([S.scene==='ext'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and we have the witness on record.','w'],['nar','The audit is complete. Clause 404 releases, and the VeriCast siren begins to wail.']],siren)}
-function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen)go('trial')},3000)}
+ S.f.siren=1;say([S.scene==='ext'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and the witness is on record. We’re out of time.','w'],['nar','A siren wails across the city. The investigation delay is over.']],siren)}
+function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen){S.ts='open';go('trial')}},3200)}
 stage.addEventListener('click',e=>{if(busy.d||busy.m||!['ext','studio','body'].includes(S.scene))return;const h=e.target.closest('[data-hs]');
  if(!h){if(e.target.closest('svg'))say([['think','Nothing of interest here.']]);return}
  sfx.click();const id=h.dataset.hs,fn=HS[S.scene]?.[id];if(fn)return fn();if(TH[id])say([['think',TH[id]()]])});
@@ -681,11 +744,11 @@ const kSide=flip=>(c,w,h)=>{c.fillStyle='#1d1d1f';c.beginPath();c.moveTo(0,h*.62
 const kTrack=(c,w,h)=>{const on=S.ev.knife===1;c.fillStyle='#9aa1aa';c.fillRect(0,h*.2,w,h*.6);c.fillStyle='#5d636b';for(let x=10;x<w;x+=14){c.beginPath();c.moveTo(x,h*.2);c.lineTo(x+7,h*.38);c.lineTo(x+14,h*.2);c.fill()}
  c.fillStyle='#2b2e33';c.fillRect(0,h*.42,w,h*.16);c.fillStyle='#fff';c.font='700 13px "Chakra Petch"';for(let i=0;i<=3;i++){c.fillRect(w-120+i*30,h*.62,2,10);c.fillText(i,w-124+i*30,h*.95)}
  if(on){c.strokeStyle='#7cff9b';c.lineWidth=4;c.strokeRect(w-130,h*.12,124,h*.82);c.fillStyle='#7cff9b';c.font='700 15px "Chakra Petch"';c.fillText('STOP · MAX 3 cm',w-290,h*.15+12)}};
-const plaque=(c,w,h)=>{rr(c,w*.18,h*.28,w*.64,h*.42,6);c.fillStyle='#c9a052';c.fill();c.strokeStyle='#7a5a20';c.lineWidth=3;c.stroke();c.fillStyle='#5a3d10';c.textAlign='center';c.font='700 15px "Chakra Petch"';c.fillText('ARBITER OF THE YEAR',w/2,h*.47);c.font='600 12px "Chakra Petch"';c.fillText('VICTOR VANCE',w/2,h*.62)};
+const plaque=(c,w,h)=>{rr(c,w*.18,h*.28,w*.64,h*.42,6);c.fillStyle='#c9a052';c.fill();c.strokeStyle='#7a5a20';c.lineWidth=3;c.stroke();c.fillStyle='#5a3d10';c.textAlign='center';c.font='700 15px "Chakra Petch"';c.fillText('ARBITER OF THE YEAR',w/2,h*.47);c.font='600 12px "Chakra Petch"';c.fillText('VICTOR RHEE',w/2,h*.62)};
 function scriptFront(c,w,h){c.fillStyle='#f3ead3';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='700 18px "Chakra Petch"';c.fillText('VERICAST PRIME',22,40);c.font='600 13px "Chakra Petch"';c.fillStyle='#8a1a22';c.fillText('LIVE SCRIPT · 21:30 SEGMENT',22,60);c.fillStyle='#2a2a40';c.font='600 24px Caveat';
  ['Open: “Justice never sleeps.”','Cue Lena: drone cam 3','Expose the FBI “evidence”','Let the chat decide','Close: “Remember me','   as the system.”'].forEach((t,i)=>c.fillText(t,24,110+i*40));c.strokeStyle='#8a1a22';c.lineWidth=2;c.beginPath();c.moveTo(24,354);c.lineTo(290,354);c.stroke();c.fillStyle='#776';c.font='13px "Chakra Petch"';c.fillText('p. 1 / 1 — see back',22,h-22)}
 function scriptBack(c,w,h){const on=S.ev.script===1;c.fillStyle='#f3ead3';c.fillRect(0,0,w,h);c.save();c.translate(20,18);c.rotate(-.03);c.fillStyle='#fff';c.fillRect(0,0,292,176);c.strokeStyle='#bbb';c.strokeRect(0,0,292,176);c.fillStyle='#1d4f7a';c.font='700 13px "Chakra Petch"';c.fillText('HALVERN MEDICAL CENTER · ONCOLOGY',14,24);c.fillStyle='#222';c.font='600 14px "Chakra Petch"';
- ['Patient: Victor Vance','Diagnosis: Stage IV glioblastoma','Prognosis: 4–6 weeks','Treatment: palliative only'].forEach((t,i)=>c.fillText(t,14,54+i*24));c.save();c.translate(206,140);c.rotate(-.25);c.strokeStyle='#c0101e';c.lineWidth=3;c.strokeRect(-56,-18,112,32);c.fillStyle='#c0101e';c.font='700 20px "Chakra Petch"';c.textAlign='center';c.fillText('TERMINAL',0,5);c.restore();c.fillStyle='#888';c.fillRect(140,-4,14,6);c.restore();
+ ['Patient: Victor Rhee','Diagnosis: Stage IV glioblastoma','Prognosis: 4–6 weeks','Treatment: palliative only'].forEach((t,i)=>c.fillText(t,14,54+i*24));c.save();c.translate(206,140);c.rotate(-.25);c.strokeStyle='#c0101e';c.lineWidth=3;c.strokeRect(-56,-18,112,32);c.fillStyle='#c0101e';c.font='700 20px "Chakra Petch"';c.textAlign='center';c.fillText('TERMINAL',0,5);c.restore();c.fillStyle='#888';c.fillRect(140,-4,14,6);c.restore();
  c.strokeStyle='#2a2a40';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(20,440);c.lineTo(316,440);c.stroke();c.strokeRect(40,410,44,30);c.beginPath();c.moveTo(84,418);c.lineTo(150,412);c.lineTo(84,432);c.stroke();
  c.beginPath();c.arc(230,290,24,0,7);c.stroke();c.beginPath();c.moveTo(214,308);c.lineTo(156,410);c.moveTo(236,312);c.lineTo(170,418);c.stroke();c.setLineDash([6,6]);c.beginPath();c.moveTo(150,412);c.lineTo(214,300);c.stroke();c.setLineDash([]);
  c.beginPath();c.arc(150,412,40,-Math.PI/3,-.08);c.stroke();c.fillStyle='#2a2a40';c.font='600 24px Caveat';c.fillText('angle UP',196,392);c.fillText('8 cm — enough',196,418);c.fillText('wine over it.',30,240);c.fillText('knife in HIS hand.',30,266);c.fillText('Let them watch.',30,476);
@@ -740,7 +803,7 @@ function tap3(cx,cy){const x=cx*dpr,y=cy*dpr;M3.marks.push({x,y,t:performance.no
  const note=$('#tapn'),r=cv.getBoundingClientRect(),mr=$('#m3').getBoundingClientRect();
  if(hit&&hit.clue&&S.ev[M3.id]!==1){revealNow();note.classList.add('hide');return}
  note.textContent=hit?(hit.clue?hit.label+' · already logged':hit.label):'Nothing there.';note.style.left=(r.left-mr.left+cx)+'px';note.style.top=(r.top-mr.top+cy)+'px';note.classList.remove('hide');note.style.animation='none';void note.offsetWidth;note.style.animation='';sfx.click()}
-function revealNow(){const id=M3.id;S.ev[id]=1;sfx.ding();flash();toast('Case Files updated: '+EV[id].n);$('#found').classList.remove('hide');hudUpd()}
+function revealNow(){const id=M3.id;S.ev[id]=1;sfx.ding();flash();toast(EV[id].n+' updated in the Case Files');$('#found').classList.remove('hide');hudUpd()}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);M3.auto=false;if(PT.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};else down=null;if(PT.size===2){const[a,b]=[...PT.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=M3.zoom}});
 cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const p=PT.get(e.pointerId);if(PT.size===1){M3.yaw+=(e.clientX-p[0])*.012;M3.pitch+=(e.clientY-p[1])*.012;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)down.moved=1}PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size===2){const[a,b]=[...PT.values()];M3.zoom=clampZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0);zl()}});
 cv.addEventListener('pointerup',e=>{PT.delete(e.pointerId);if(down&&!down.moved&&performance.now()-down.t<500){const r=cv.getBoundingClientRect();tap3(e.clientX-r.left,e.clientY-r.top)}down=null});
@@ -751,7 +814,7 @@ addEventListener('keydown',e=>{if(!M3||$('#m3').classList.contains('hide'))retur
 function close3d(){if(!M3||$('#m3').classList.contains('hide'))return;sfx.click();cancelAnimationFrame(M3.raf);$('#m3').classList.add('hide');busy.m=0;PT.clear();const n=!M3.was&&S.ev[M3.id]===1,a=M3.after;reScene();a&&a(n)}
 $('#m3done').onclick=close3d;$('#m3x').onclick=close3d;
 
-/* ---------------- trial ---------------- */
+/* ---------------- trial (Phoenix Wright flow) ---------------- */
 const NAMES=['nightowl_77','justiceNOW','verdict.exe','m0th','pixelJudge','grimstream','lurker_4402','auntie_vote','byte_bailiff','cityrat','nova.k','sirenfan','realtalk_rx','quietcitizen','drone_spotter','kettle99'];
 const CH={g:['GUILTY. look at his hands','why is there even a trial','hold clause = waste of time','ex-FBI thinks he’s above the law','vote GUILTY chat','the drone saw everything','who even is this auditor??','rookie auditor lol','just lock it in','verdict pls','he was holding the knife. done.'],
  d:['wait the knife is 3cm??','ok that’s actually weird','8cm wound, 3cm blade?? huh','changing my vote tbh','auditor might be onto something','prosecution sweating','hold up hold up','NOT GUILTY climbing','he was knocked OUT?','lena seems honest though'],
@@ -759,43 +822,91 @@ const CH={g:['GUILTY. look at his hands','why is there even a trial','hold claus
  x:['??? what was that','auditor fumbling','irrelevant lol','that’s not it chief','GUILTY back up','overruled 💀'],h:['OBJECTION!!!','OBJECT!','oh it’s ON','auditor cooking','LET THEM COOK','👀👀👀']};
 let chatT=null,chatM='g',viewT=null,views=2481033;
 const chat=$('#chat');
-function pushChat(m){const pool=CH[m||chatM],n=NAMES[Math.random()*NAMES.length|0],el=document.createElement('div'),b=document.createElement('b');b.textContent=n+' ';b.style.color=`hsl(${(n.length*47+n.charCodeAt(0)*13)%360} 85% 72%)`;el.append(b,pool[Math.random()*pool.length|0]);chat.append(el);while(chat.children.length>14)chat.firstChild.remove()}
-function startChat(){if(chatT)return;const loop=()=>{pushChat();chatT=setTimeout(loop,700+Math.random()*1100)};loop();viewT=setInterval(()=>{views+=Math.random()*2400|0;$('#views').textContent=views.toLocaleString('en-US')},900)}
+function pushChat(m){const pool=CH[m||chatM],n=NAMES[Math.random()*NAMES.length|0],el=document.createElement('div'),b=document.createElement('b');b.textContent=n+' ';b.style.color=`hsl(${(n.length*47+n.charCodeAt(0)*13)%360} 85% 72%)`;el.append(b,pool[Math.random()*pool.length|0]);chat.append(el);while(chat.children.length>10)chat.firstChild.remove()}
+function startChat(){if(chatT)return;const loop=()=>{pushChat();chatT=setTimeout(loop,800+Math.random()*1200)};loop();viewT=setInterval(()=>{views+=Math.random()*2400|0;$('#views').textContent=views.toLocaleString('en-US')},900)}
 function stopChat(){clearTimeout(chatT);chatT=null;clearInterval(viewT)}
 function chatMood(m){if(m==='h'||m==='x'){for(let i=0;i<4;i++)setTimeout(()=>pushChat(m),i*170)}else chatM=m}
 function gaugeTo(v){const a=S.g,t0=performance.now();S.g=v;$('#gG').style.width=v+'%';const st=n=>{const k=Math.min(1,(n-t0)/1200),x=Math.round(a+(v-a)*k);$('#gGl').textContent=`GUILTY ${x}%`;$('#gNl').textContent=`NOT GUILTY ${100-x}%`;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function gaugeSet(v){S.g=v;const g=$('#gG');g.style.transition='none';g.style.width=v+'%';void g.offsetWidth;g.style.transition='';$('#gGl').textContent=`GUILTY ${v}%`;$('#gNl').textContent=`NOT GUILTY ${100-v}%`}
 let tWho='';
-function holo(m='n'){$('#holo').innerHTML='<b>PRESIDING ARBITER · LIVE</b>'+sprImg('arb',m,.155)}
-function setTpor(w,m){if(!w||w==='you'||w==='nar')return;const t=$('#tpor'),h=$('#holo');
+function holo(m='n'){$('#holo').innerHTML='<b>PRESIDING ARBITER · LIVE</b>'+sprImg('arb',m,.13)}
+function setTpor(w,m){if(!w||w==='you'||w==='nar'||w==='think')return;const t=$('#tpor'),h=$('#holo');
  if(w==='arb'){holo(m);h.classList.add('speak');t.classList.add('out');$('#tlab').innerHTML=`<span>${LAB.arb}</span>`;tWho='arb';return}
  h.classList.remove('speak');t.innerHTML=por(w,m);if(tWho!==w){t.classList.add('out');void t.offsetWidth}t.classList.remove('out');tWho=w;$('#tlab').innerHTML=LAB[w]?`<span>${LAB[w]}</span>`:''}
-const TS=[
- {who:'miller',title:'Detective Miller · the weapon',intro:[['miller','The facts are simple, citizens. Let me walk you through them.','h']],
-  st:['The victim, Victor Vance, was found dead in his locked studio at 21:15.','The defendant was kneeling over the body with blood on his hands.','Cole stabbed Victor in the neck with this utility knife.','His fingerprints are all over the handle. Case closed.'],key:2,ev:['knife'],
-  win:[['you','Look at the slider track on this knife. A lock stop halts the blade at 3 centimeters.'],['you','The autopsy found a wound 8 centimeters deep. This knife cannot have made it!'],['miller','Wh—?!','s','shake'],['arb','The court notes a 5 cm discrepancy between weapon and wound.','w'],['arb','Citizens, you may revise your verdict.','n']],g:62,mood:'d'},
- {who:'lena',title:'Lena · what I saw',intro:[['arb','The court will hear from the witness. State your name and occupation.','n'],['lena','Lena. I direct Victor’s broadcasts. I saw it all through the control-room glass.','w']],
-  st:['They were fighting over a folder. Victor pushed him hard.','They both went down behind the desk, by the big chair.','When I came in, Cole was standing right over him. He never lost consciousness!','He was awake the whole time. He had every chance to do it.'],key:2,ev:['desk'],
-  win:[['you','There’s blood on the sharp corner of Victor’s desk, and the lab says it’s Cole’s.'],['you','When Victor shoved him, Cole hit his head and blacked out behind that high-backed chair, right where you couldn’t see.'],['lena','I... it did go quiet. For minutes. I just assumed he—','s'],['lena','I’m sorry. I never actually saw him get up.','w'],['arb','The witness amends her testimony. The defendant was unconscious.','w']],g:38,mood:'d'},
- {who:'miller',title:'Detective Miller · the locked room',intro:[['miller','Fine. The knife is too short, and Cole was knocked out for a while. So what?','a']],
-  st:['Maybe he woke up, used something else, and hid it before Lena came in.','Even if the knife is too short, there is no other weapon in this locked room!','Two men in a locked room. One is dead. Do the math, Auditor.'],key:1,ev:['trophy','script'],
-  mid:[['you','There is another weapon. It’s been in the room the whole time.'],['you','Victor’s own trophy, the Scales of Justice. Its spire is 8 cm long, matching the wound. And under the spilled wine on its tip, there’s clotted blood.'],['miller','So Cole drove him onto the trophy instead!','a'],['arb','Auditor. A weapon is not a culprit. Show the court who used it.','a']],
-  win:[['you','Victor’s own script. Turn it over.'],['you','A terminal diagnosis, weeks to live. And a hand-drawn diagram: the spire, a neck, an upward angle. The same angle as the wound.'],['you','Victor Vance planned his own death. He fell on that trophy, hid the blood under wine, and put a fake knife by Cole’s hand.'],['miller','He staged it... to frame Cole. Live, in front of millions.','s','shake'],['arb','...Order. ORDER.','a']],g:12,mood:'t'}];
-function trialSetup(){$('#trial').classList.remove('hide');gaugeSet(S.g);startChat();holo('n');tWho='';$('#tpor').classList.add('out')}
-function trial(){trialSetup();chatMood(S.tt?'d':'g');
- if(!S.f.tIntro){S.f.tIntro=1;say([['arb','The audit hold has been released. The VeriCast trial of the defendant, Cole, is now resumed.','h'],['cole','...','w'],['arb','Citizens, your verdict currently stands at 89% GUILTY.','n'],['arb','Prosecution, present your case. Auditor, you may cross-examine. Find a lie, shout OBJECT!, and present the evidence that breaks it.','n'],['miller','With pleasure.','h']],()=>testi(0))}else testi(S.tt)}
-function testi(k){S.tt=k;S.ti=0;S.tstep=0;say(TS[k].intro,()=>{banner('TESTIMONY',TS[k].title);const g0=gen;setTimeout(()=>{if(g0===gen)cx()},900)})}
-function cx(){S.mode='cx';busy.d=0;const T=TS[S.tt],lock=S.tstep>0;if(dlg.classList.contains('hide')){dlg.classList.remove('hide','in');void dlg.offsetWidth;dlg.classList.add('in')}$('#more').classList.add('hide');nm.textContent=PAL[T.who].nm;nm.style.background=PAL[T.who].c;nm.classList.remove('hide');$('#cxtag').classList.remove('hide');$('#cxtag').textContent=lock?'PRESENT A 2ND ITEM':'TESTIMONY';setTpor(T.who,'n');tx.className='cx';tx.textContent='“'+T.st[S.ti]+'”';
- $('#cxnav').classList.remove('hide');$('#cxp').disabled=$('#cxn').disabled=lock;$('#cxpos').textContent=lock?'Tap OBJECT! and show who planned it':`Statement ${S.ti+1} of ${T.st.length} · tap ▶ to move`;$('#tbar').classList.remove('hide')}
-function cxStep(d){if(S.mode!=='cx'||S.tstep>0||busy.m)return;const n=TS[S.tt].st.length;S.ti=(S.ti+d+n)%n;sfx.click();cx()}
-$('#obj').onclick=()=>{if(S.mode!=='cx'||busy.m)return;sfx.click();const T=TS[S.tt];openFiles({present:1,prompt:S.tstep?'The trophy is the weapon. Now present the evidence that shows who planned this.':`Which evidence contradicts: “${T.st[S.ti]}”`,onPick:trialPick})};
+
+/* credibility: 5 lives */
+function livesUI(hit){$('#lives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<S.lives?'':'gone'}${hit&&i===S.lives?' hit':''}"></i>`).join('')}
+// a dialogue step that costs one life; on the last one the game ends
+const pen=r=>{S.lives=Math.max(0,S.lives-1);S.miss++;sfx.bad();shake();const f=$('#flash');f.classList.add('red');flash();setTimeout(()=>f.classList.remove('red'),500);livesUI(1);gaugeTo(Math.min(97,S.g+4));chatMood('x');
+ const g0=gen;setTimeout(()=>{if(g0!==gen)return;if(S.lives<=0)gameOver();else r()},700);return 'wait'};
+function gameOver(){gen++;Q=[];qcb=null;busy.d=1;stopMusic(300);dlg.classList.add('hide');$('#tbar').classList.add('hide');$('#choices').classList.add('hide');closeFiles();$('#gover').classList.remove('hide');sfx.gavel()}
+$('#gretry').onclick=()=>{sfx.click();$('#gover').classList.add('hide');busy.d=0;S.lives=5;livesUI();runStage(S.ts==='weapon'?'logic':S.ts)};
+$('#gtitle').onclick=()=>{sfx.click();$('#gover').classList.add('hide');resetUI();S=S0();go('title')};
+
+/* testimonies */
+const TT={
+ t1:{who:'lena',title:'Lena Seymour · What I saw',press:0,
+  intro:[['arb','The witness may testify. Tell the court what you saw.','n'],['lena','Y-yes, Your Honor.','w'],['think','If any statement contradicts my evidence, I can PRESENT it.']],
+  st:[{t:'I was in the control room next door, watching through the glass.'},
+      {t:'Victor and Cole were arguing over a folder. Victor shoved him.'},
+      {t:'They went down behind the desk, and Cole stabbed Victor in the neck with that knife!',key:['knife','wound']},
+      {t:'When I unlocked the door, he was still holding it. I’ll never forget it.'}]},
+ t2:{who:'lena',title:'Lena Seymour · After the fight',press:1,
+  intro:[['arb','The witness will testify again. Tell the court what happened after the fight.','n'],['lena','...Yes, Your Honor.','w'],['think','Her story still feels too clean. This time I can PRESS her on each statement and dig for details.']],
+  st:[{id:'a',t:'They both fell behind the desk. I lost sight of them.',press:[['you','You lost sight of them completely?'],['lena','The big chair was in the way. But I know what I saw next!','a'],['you','And what was that?'],['lena','Cole got right back up! I saw his head over the desk. He was never knocked out!','a']],add:{id:'a2',t:'Cole got right back up. I saw him. He was never knocked out!',key:['desk']}},
+      {id:'b',t:'Then it went quiet for a while.',press:[['you','How long is “a while”?'],['lena','A minute? Five? I... I was frozen. I don’t know.','w']]},
+      {id:'c',t:'When I unlocked the door, Cole was kneeling over Victor with the knife.',press:[['you','Did he say anything to you?'],['lena','No. He just looked at me. Dazed, like he didn’t know where he was.','w'],['think','Dazed... Interesting.']]}]}};
+const stList=T=>{const o=[];T.st.forEach(s=>{o.push(s);if(s.add&&S.ins.includes(s.add.id))o.push({...s.add,isNew:1})});return o};
+const WIN={
+ t1:[['you','Your Honor, put the knife and the autopsy report side by side.'],['you','The wound in Victor’s neck is 8 centimeters deep. This knife’s lock stop only lets the blade out 3 centimeters.'],['you','Whatever killed Victor Rhee, it was NOT this knife!'],['lena','B-but I saw...!','s'],['lena','...No. They were behind the desk. I never saw the stab. I just assumed.','w'],['miller','Tch...!','a'],['arb','Order! If the knife was not the weapon, then this court must ask one question.','a'],['arb','Where is the real murder weapon?','n']],
+ t2:[['you','Then explain this. There’s blood on the sharp corner of Victor’s desk.'],['you','The lab matched it to Cole. Not Victor. Cole.'],['you','When Victor shoved him, Cole hit his head on that corner and was knocked out cold, behind the chair, where you couldn’t see!'],['lena','I... It did go quiet. For minutes. I never actually saw him get up.','s'],['lena','I’m sorry. I only saw what I expected to see.','w'],r=>{gaugeTo(35);chatMood('d');sfx.ding()},
+   ['miller','Fine! Cole was unconscious. Then who drove Victor onto that spire? There was nobody else in that room!','a'],['arb','Auditor. Can you prove who used the weapon?','a']]};
+function trialSetup(){$('#trial').classList.remove('hide');gaugeSet(S.g);livesUI();startChat();holo('n');tWho='';$('#tpor').classList.add('out')}
+function trial(){trialSetup();chatMood(S.g<80?'d':'g');runStage(S.ts||'open')}
+function runStage(k){S.ts=k;({open:trialOpen,t1:()=>testi('t1'),logic:logicStage,weapon:weaponStage,t2:()=>testi('t2'),who:whoStage})[k]()}
+function trialOpen(){say([['nar','The hold is over. Outside VeriCast HQ, the drones descend, and the street becomes a courtroom.'],['arb','Court is now in session. This is the VeriCast trial of Cole Shaw, for the murder of Chief Arbiter Victor Rhee.','h'],['cole','...','w'],
+ ['arb','Is the prosecution ready?','n'],['miller','The prosecution is ready, Your Honor.','h'],['arb','And the Auditor?','n'],['you','The Auditor is ready, Your Honor.'],
+ ['arb','Detective Miller. Summarize the case for the citizens.','n'],['miller','At 21:15, the victim, Victor Rhee, was found dead in his studio on the 40th floor. The door was locked from the inside.','n'],
+ ['miller','Cause of death: a single stab wound to the neck. The defendant, Cole Shaw, was found kneeling over the body, holding a utility knife with his fingerprints on it.','n'],['miller','Open and shut. The prosecution calls the witness who found them.','h'],
+ ['arb','Very well. Witness, state your name and occupation.','n'],['lena','Lena Seymour. I direct VeriCast’s broadcasts. I... I saw it happen.','w']],()=>runStage('t1'))}
+function testi(k){S.ts=k;S.ti=0;const T=TT[k];say(T.intro,()=>{banner(T.press?'CROSS-EXAMINATION':'TESTIMONY',T.title);const g0=gen;setTimeout(()=>{if(g0===gen)cx()},900)})}
+function cx(){S.mode='cx';busy.d=0;const T=TT[S.ts],L=stList(T),cur=L[S.ti];if(dlg.classList.contains('hide')){dlg.classList.remove('hide','in');void dlg.offsetWidth;dlg.classList.add('in')}
+ $('#more').classList.add('hide');nm.textContent=PAL[T.who].nm;nm.style.background=PAL[T.who].c;nm.classList.remove('hide');$('#cxtag').classList.remove('hide');$('#cxtag').textContent=cur.isNew?'NEW STATEMENT':T.press?'CROSS-EXAMINATION':'TESTIMONY';
+ setTpor(T.who,'n');tx.className='cx'+(cur.isNew?' new':'');tx.textContent='“'+cur.t+'”';$('#cxnav').classList.remove('hide');$('#cxp').disabled=$('#cxn').disabled=false;$('#cxpos').textContent=`Statement ${S.ti+1} of ${L.length}`;
+ $('#tbar').classList.remove('hide');$('#press').classList.toggle('hide',!T.press)}
+function cxStep(d){if(S.mode!=='cx'||busy.m)return;const n=stList(TT[S.ts]).length;S.ti=(S.ti+d+n)%n;sfx.click();cx()}
+const leaveCx=()=>{S.mode='';$('#cxnav').classList.add('hide');$('#cxtag').classList.add('hide');$('#tbar').classList.add('hide');busy.d=1};
+$('#obj').onclick=()=>{if(S.mode!=='cx'||busy.m)return;sfx.click();const cur=stList(TT[S.ts])[S.ti];openFiles({present:1,prompt:`Which evidence contradicts: “${cur.t}”`,onPick:presentPick})};
 $('#tfiles').onclick=()=>{if(filesOpen())return toggleFiles();if(S.mode!=='cx'||busy.m)return;sfx.click();openFiles({})};
-function trialPick(id){const T=TS[S.tt];S.mode='';$('#cxnav').classList.add('hide');$('#cxtag').classList.add('hide');$('#tbar').classList.add('hide');busy.d=1;
- objection(()=>{const ok=S.ti===T.key&&id===T.ev[S.tstep];
-  if(ok&&(id==='trophy'||id==='script')&&S.ev[id]!==1)return say([['arb','The court sees an ordinary object. Unless the Auditor can show more, it proves nothing.','w'],['think','I should inspect it more closely before I present it.']],cx);
-  if(!ok){S.miss++;sfx.bad();gaugeTo(Math.min(95,S.g+3));chatMood('x');return say([['arb',S.tstep?'The court does not see how that proves who used the trophy.':'Objection overruled. That evidence does not contradict this statement.','a'],[T.who,T.who==='lena'?'I... I’m telling the truth!':'Is that really the best the Auditor has?',T.who==='lena'?'w':'h']],cx)}
-  chatMood('h');if(S.tstep<T.ev.length-1){S.tstep++;return say(T.mid,cx)}
-  say(T.win,()=>{busy.d=1;gaugeTo(T.g);chatMood(T.mood);sfx.ding();const g0=gen;setTimeout(()=>{if(g0!==gen)return;if(S.tt<2)testi(S.tt+1);else say([['arb','The jury requires a complete account before the verdict can lock.','w'],['arb','Auditor: deliver your closing argument. Reconstruct the night, minute by minute.','n']],()=>go('close'))},1500)})})}
+$('#press').onclick=()=>{if(S.mode!=='cx'||busy.m)return;const T=TT[S.ts],cur=stList(T)[S.ti];leaveCx();
+ objection(()=>{const lines=cur.press||[['you','Are you absolutely sure about that?'],[T.who,'Yes! That’s exactly how it happened.','a']];
+  say([...lines,...(cur.add&&!S.ins.includes(cur.add.id)?[()=>{S.ins.push(cur.add.id);S.ti=stList(T).findIndex(s=>s.id===cur.add.id);toast('Testimony updated');sfx.ding()},['arb','The witness will add that to her testimony.','n']]:[])],cx)},'HOLD IT!')};
+function presentPick(id){const T=TT[S.ts],cur=stList(T)[S.ti];leaveCx();
+ objection(()=>{if(cur.key&&cur.key.includes(id)){chatMood('h');if(S.ts==='t1')return say(WIN.t1,()=>{gaugeTo(74);chatMood('d');runStage('logic')});return say(WIN.t2,()=>runStage('who'))}
+  say([['arb','That evidence has nothing to do with this statement, Auditor!','a'],[T.who,'...?','s'],pen],cx)})}
+
+/* logic: where is the real weapon? (Logic theme loops here) */
+function logicStage(){S.ts='logic';music('logic');say([['think','If the knife didn’t kill him... then where is the real weapon? Think!']],askLogic)}
+function askLogic(){menu('Where is the real murder weapon?',[
+ {label:'The killer got rid of it.',fn:()=>say([['you','The killer must have gotten rid of the real weapon!'],['miller','Got rid of it how? The door was locked from the inside, and Cole was found right there in the room!','a'],['lena','N-nobody left that studio. I was watching the door the whole time.','w'],['arb','The Auditor is grasping at smoke.','a'],pen],askLogic)},
+ {label:'The killer is still holding it.',fn:()=>say([['you','The killer is still holding the real weapon!'],['miller','Cole was searched on the spot. All he had was that knife.','h'],['cole','...','w'],['arb','The court will not tolerate guesswork, Auditor!','a'],pen],askLogic)},
+ {label:'It never left that room.',fn:()=>say([['you','The real weapon never left that locked room. It’s been sitting there in plain sight all along.'],['miller','...!','s'],['arb','Then show the court, Auditor. What is the true murder weapon?','a']],weaponStage)}],'logic')}
+function weaponStage(){S.ts='weapon';music('logic');openFiles({present:1,noCancel:1,prompt:'What is the true murder weapon?',onPick:weaponPick})}
+function weaponPick(id){busy.d=1;
+ if(id==='trophy'&&S.ev.trophy===1){stopMusic(0);return tear(()=>say([['you','THIS is the true murder weapon!']],()=>shock(['miller','lena','arb','cole'],()=>{music('rev');
+  say([['you','Victor’s own trophy, the Scales of Justice. Its spire is 8 centimeters long. Exactly the depth of the wound.'],['you','It was knocked over and drenched in wine, so nobody looked twice. But under the wine on the tip, there’s blood. Clotted blood.'],r=>{gaugeTo(55);chatMood('d');sfx.ding()},
+   ['miller','So Cole drove Victor onto the spire instead!','a'],['arb','The weapon is established. The hand that used it is not.','w']],()=>{stopMusic(1800);runStage('t2')})})))}
+ say([['arb',id==='trophy'?'A trophy soaked in wine? I see no blood, Auditor! Do not waste this court’s time!':'That is not a murder weapon! Do not test the patience of this court, Auditor!','a'],...(id==='trophy'?[['think','I need to show what’s really on that spire. I should INSPECT it in the Case Files first.']]:[]),pen],weaponStage)}
+/* who used it? */
+function whoStage(){S.ts='who';openFiles({present:1,noCancel:1,prompt:'Who used the trophy? Present your proof.',onPick:whoPick})}
+function whoPick(id){busy.d=1;
+ if(id==='script'&&S.ev.script===1)return objection(()=>{music('rev');chatMood('t');say([['you','Victor’s own script. Turn it over.'],['you','A terminal diagnosis, weeks to live. And a hand-drawn diagram: the spire, a neck, an upward angle. The same angle as the wound.'],['you','Victor Rhee planned his own death. He fell on that trophy, hid the blood under wine, and put a useless knife by Cole’s hand.'],['miller','He staged it... to frame Cole. Live, in front of millions.','s','shake'],['lena','No... Victor...','s'],r=>{gaugeTo(12);sfx.ding()},['arb','...Order. ORDER!','a'],['arb','The jury requires a complete account before the verdict can lock.','w'],['arb','Auditor: deliver your closing argument. Reconstruct the night, minute by minute.','n']],()=>{stopMusic(1500);go('close')})});
+ say([['arb',id==='script'?'A broadcast script? Unless it says more than cues and catchphrases, it proves nothing!':'That proves nothing about who used the weapon, Auditor!','a'],...(id==='script'?[['think','Maybe there’s more to it than the front page... I should INSPECT it.']]:[]),pen],whoStage)}
+
+/* big moments */
+function tear(cb){const t=$('#tear');t.classList.remove('hide');t.style.animation='none';void t.offsetWidth;t.style.animation='';sfx.obj();shake();const g0=gen;setTimeout(()=>{t.classList.add('hide');if(g0===gen)cb()},1900)}
+function shock(list,cb){const s=$('#shock');s.innerHTML=list.map((w,i)=>`<div style="--i:${i}">${sprImg(w,'s',.13)}</div>`).join('');s.classList.remove('hide');const g0=gen;
+ list.forEach((_,i)=>setTimeout(()=>{if(g0!==gen)return;sfx.pop();shake();flash()},i*320+60));setTimeout(()=>{s.classList.add('hide');if(g0===gen)cb()},list.length*320+700)}
 
 /* ---------------- closing argument ---------------- */
 const PAN=[
@@ -824,9 +935,9 @@ $('#argue').onclick=()=>{if(Object.keys(S.place).length<5||busy.d)return;const b
 
 /* ---------------- finale & end ---------------- */
 function fin(){trialSetup();chatMood('t');
- say([['you','At 21:00, Cole arrived. At 21:11, Victor shoved him into the desk and knocked him out cold.'],['you','At 21:12, alone, Victor fell onto his own trophy, hid the blood under wine, and planted a 3 cm knife by Cole’s hand.'],['you','At 21:14, Cole woke up, checked for a pulse, and picked up the knife. At 21:15, Lena opened the door, and VeriCast went live.'],['you','Victor Vance wasn’t murdered. He spent his last weeks staging one final rigged trial.'],
- ()=>{gaugeTo(1);chatMood('h');sfx.gavel();stamp('NOT GUILTY','99% · VERDICT LOCKED','#4ef2ff')},['arb','The jury has locked. 99% NOT GUILTY.','h'],['arb','The defendant is released, effective immediately. This broadcast is concluded.','n'],
- ()=>{S.f.freed=1;stopChat();$('#trial').classList.add('off');$('#offair').classList.remove('hide')},['nar','The drone’s red light blinks out. The cuffs come off. For the first time tonight, nobody is watching.'],
+ say([['you','At 21:00, Cole arrived. At 21:11, Victor shoved him into the desk and knocked him out cold.'],['you','At 21:12, alone, Victor fell onto his own trophy, hid the blood under wine, and planted a 3 cm knife by Cole’s hand.'],['you','At 21:14, Cole woke up, checked for a pulse, and picked up the knife. At 21:15, Lena opened the door, and VeriCast went live.'],['you','Victor Rhee wasn’t murdered. He spent his last weeks staging one final rigged trial.'],
+ ()=>{gaugeTo(1);chatMood('h');sfx.gavel();music('rev');stamp('NOT GUILTY','99% · VERDICT LOCKED','#4ef2ff')},['arb','The jury has locked. 99% NOT GUILTY.','h'],['arb','The defendant is released, effective immediately. This broadcast is concluded.','n'],
+ ()=>{S.f.freed=1;stopChat();stopMusic(2500);$('#trial').classList.add('off');$('#offair').classList.remove('hide')},['nar','The drone’s red light blinks out. The cuffs come off. For the first time tonight, nobody is watching.'],
  ['cole','Three years ago, Victor presided over my wife’s trial. Seeded chat, bot votes. She was executed in four minutes.','w'],['cole','I’ve spent every day since collecting proof. Tonight he tried to use his own death to bury it, and me with it.','a'],['cole','You stood in front of a drone for a stranger. Most people just vote.','n'],['cole','If you’re going to keep doing this, you’ll need someone who knows how the machine works from the inside.','n'],['cole','Let me teach you. Case 1 starts tomorrow.','h']],()=>go('end'))}
 function endCard(){$('#end').classList.remove('hide');$('#estat').textContent=S.miss?`Missteps along the way: ${S.miss}. The truth held anyway.`:'A flawless audit: not a single misstep.'}
 $('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
@@ -835,7 +946,8 @@ $('#replay').onclick=()=>{sfx.click();S=S0();go('title')};
 const SK='vericast-case0-slot-',SLOTS=3,PLACE={ext:'Outside VeriCast HQ',studio:'Victor’s studio',body:'Victor’s studio',trial:'Trial',close:'Closing argument',fin:'Verdict'};
 const rdSlot=i=>{try{return JSON.parse(localStorage.getItem(SK+i)||'null')}catch(e){return null}};
 const anySave=()=>{for(let i=0;i<SLOTS;i++)if(rdSlot(i))return true;return false};
-const slotTxt=d=>d?`<b>${PLACE[d.S.scene]||d.S.scene}${d.S.scene==='trial'?' · testimony '+(d.S.tt+1):''}</b><small>${d.at} · ${Object.keys(d.S.ev).length} items in Case Files</small>`:'<b>Empty slot</b>';
+const TSN={open:'opening',t1:'Lena’s testimony',logic:'the real weapon',weapon:'the real weapon',t2:'cross-examination',who:'who used it'};
+const slotTxt=d=>d?`<b>${PLACE[d.S.scene]||d.S.scene}${d.S.scene==='trial'?' · '+(TSN[d.S.ts]||''):''}</b><small>${d.at} · ${Object.keys(d.S.ev).length} items in Case Files</small>`:'<b>Empty slot</b>';
 function sys(view='main'){const p=$('#sysp'),el=$('#sys');el.classList.remove('hide');let h='';
  if(view==='main')h=`<h2>Menu</h2><button class="btn" data-a="save">Save game</button><button class="btn" data-a="load">Load game</button><button class="btn" data-a="snd">Sound: ${muted?'off':'on'}</button><button class="btn" data-a="title">Return to title</button><button class="btn pri" data-a="x">Close</button>`;
  if(view==='save'||view==='load'){h=`<h2>${view==='save'?'Save':'Load'} game</h2><p>${view==='save'?'Pick a slot. Saving restarts the current scene’s conversation when you load it.':'Pick a save to continue from.'}</p>`;
@@ -844,21 +956,21 @@ function sys(view='main'){const p=$('#sysp'),el=$('#sys');el.classList.remove('h
  p.innerHTML=h}
 $('#sysp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sfx.click();const a=b.dataset.a;
  if(a==='x'){$('#sys').classList.add('hide');return}if(['main','save','load','title'].includes(a))return sys(a);
- if(a==='snd'){muted=!muted;return sys('main')}
+ if(a==='snd'){muted=!muted;if(mus)mus.volume=muted?0:+mus.dataset.v;return sys('main')}
  if(a==='gotitle'){$('#sys').classList.add('hide');resetUI();S=S0();go('title');return}
  const m=a.match(/^(save|load)(\d)$/);if(!m)return;const i=+m[2];
  if(m[1]==='save'){const now=new Date();try{localStorage.setItem(SK+i,JSON.stringify({S,at:now.toLocaleDateString()+' '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));toast('Saved to slot '+(i+1))}catch(err){toast('Saving isn’t available in this browser')}sys('save');return}
- const d=rdSlot(i);if(!d)return;$('#sys').classList.add('hide');resetUI();S=Object.assign(S0(),JSON.parse(JSON.stringify(d.S)));if(S.scene==='trial'||S.scene==='fin')S.f.tIntro=1;go(S.scene);toast('Loaded slot '+(i+1))};
+ const d=rdSlot(i);if(!d)return;$('#sys').classList.add('hide');resetUI();S=Object.assign(S0(),JSON.parse(JSON.stringify(d.S)));go(S.scene);toast('Loaded slot '+(i+1))};
 $('#menuB').onclick=()=>{if(busy.m)return;sfx.click();sys('main')};
 $('#tload').onclick=()=>{sfx.click();sys('load')};
-function resetUI(){gen++;$('#bmove').classList.remove('on');$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on');stage.classList.remove('dim');Q=[];qcb=null;clearInterval(typ);typ=null;busy.d=0;busy.m=0;if(M3)cancelAnimationFrame(M3.raf);PT.clear();drag=null;document.querySelectorAll('.ghost').forEach(g=>g.remove());['#files','#m3','#choices','#siren','#objx','#stamp','#banner'].forEach(x=>$(x).classList.add('hide'));$('#fade').classList.remove('on');stopChat();tWho=''}
+function resetUI(){gen++;stopMusic(0);$('#bmove').classList.remove('on');$('#fbtn').classList.remove('on');$('#tfiles').classList.remove('on');stage.classList.remove('dim');Q=[];qcb=null;clearInterval(typ);typ=null;busy.d=0;busy.m=0;if(M3)cancelAnimationFrame(M3.raf);PT.clear();drag=null;document.querySelectorAll('.ghost').forEach(g=>g.remove());['#files','#m3','#choices','#siren','#objx','#stamp','#banner'].forEach(x=>$(x).classList.add('hide'));$('#fade').classList.remove('on');stopChat();tWho=''}
 
 /* ---------------- scene router ---------------- */
 function ui(on){$('#hud').classList.toggle('hide',!on);$('#abar').classList.toggle('hide',!on)}
 const SC={title:titleScreen,intro,ext,studio,body:bodyScene,trial,close:closing,fin,end:endCard};
-function go(sc){S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
+function go(sc){if(sc!=='title'&&sc!=='intro'&&sc!=='fin')stopMusic(sc==='trial'?0:900);if(sc==='title')stopMusic(0);S.scene=sc;app.dataset.sc=sc;S.mode='';['#title','#intro','#trial','#close','#end','#tbar','#cxnav','#offair','#choices','#gover','#tear','#shock'].forEach(s=>$(s).classList.add('hide'));$('#trial').classList.remove('off');$('#chat').innerHTML='';if(sc!=='trial'&&sc!=='fin')stopChat();
  stage.innerHTML='';porEl.innerHTML='';$('#tpor').innerHTML='';if(sc==='ext'||sc==='studio'||sc==='body')S.f['v_'+(sc==='body'?'studio':sc)]=1;lensOff();$('#tlab').innerHTML='';pulse('#fbtn',0);dlg.classList.add('hide');ui(0);(SC[sc]||titleScreen)();}
-function start(d){try{if(d&&d.scene&&SC[d.scene]){S=Object.assign(S0(),JSON.parse(JSON.stringify(d)));if(S.scene==='trial'||S.scene==='fin')S.f.tIntro=1}}catch(e){S=S0()}go(S.scene)}
+function start(d){try{if(d&&d.scene&&SC[d.scene]){S=Object.assign(S0(),JSON.parse(JSON.stringify(d)))}}catch(e){S=S0()}go(S.scene)}
 try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
 }
