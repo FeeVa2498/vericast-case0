@@ -732,7 +732,7 @@ function dedPick(id){if(id!=='wound'){sfx.bad();return say([['miller','And how e
  objection(()=>say([['you','The autopsy says the wound is 8 centimeters deep.'],['you','This knife’s lock stop only lets the blade out 3 centimeters. It could never reach that deep.'],['miller','...!','s','shake'],['miller','Then the knife isn’t the murder weapon. So what is?','w'],['think','The real weapon has to be somewhere in this room. I need to look at everything again, much more closely.'],()=>{S.f.deduced=1;hudUpd()}],checkTrial))}
 function checkTrial(){hudUpd();if(S.f.siren)return;
  if('wound' in S.ev&&'knife' in S.ev&&!S.f.deduced&&S.scene!=='ext')return deduce();
- if(studioLeft())return;
+ if(ITEMS.some(k=>!(k in S.ev))||!S.f.deduced)return;
  if(!('lena' in S.ev)){if((S.scene==='studio'||S.scene==='body')&&!S.f.needL){S.f.needL=1;say([['miller','That’s everything in this room. But before this goes back on air, we need the witness on record.','w'],['miller','Lena Seymour. She went up to the roof for some air. Go take her statement.','n'],()=>unlockRoof()])}return}
  S.f.siren=1;say([S.scene!=='studio'&&S.scene!=='body'?['nar','Your phone buzzes. Miller: “Everything upstairs is logged. The hold is about to lift.”']:['miller','That’s everything in this room, and the witness is on record. We’re out of time.','w'],['nar','A siren wails across the city. The investigation delay is over.']],siren)}
 function siren(){const e=$('#siren');e.classList.remove('hide');sfx.siren();const g0=gen;setTimeout(()=>{e.classList.add('hide');if(g0===gen){S.ts='open';go('trial')}},3200)}
